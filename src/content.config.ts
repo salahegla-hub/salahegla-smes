@@ -39,6 +39,7 @@ export const CONTENT_TYPES = [
   'presentation',
   'critical-reading',
   'economic-report',
+  'literature-review',
 ] as const;
 
 
@@ -47,7 +48,7 @@ export const CONTENT_TYPES = [
  *  frontmatter change.
  *  NOTE: 'articles' stays the fallback, so any future type added without
  *  being listed below lands there rather than breaking the build. */
-export const RESEARCH_TYPES = ['research-paper', 'working-paper', 'policy-brief', 'economic-analysis', 'presentation'] as const;
+export const RESEARCH_TYPES = ['research-paper', 'working-paper', 'policy-brief', 'economic-analysis', 'presentation', 'literature-review'] as const;
 export const ARTICLE_TYPES = ['article', 'guide', 'case-study'] as const;
 export const READING_TYPES = ['critical-reading'] as const;
 export const REPORT_TYPES = ['economic-report'] as const;
@@ -84,6 +85,7 @@ export const TYPE_LABELS: Record<(typeof CONTENT_TYPES)[number], { ar: string; e
   presentation: { ar: 'عرض تقديمي', en: 'Presentation' },
   'critical-reading': { ar: 'قراءة نقدية', en: 'Critical Reading' },
   'economic-report': { ar: 'تقرير اقتصادي', en: 'Economic Report' },
+  'literature-review': { ar: 'مراجعة أدبيات', en: 'Literature Review' },
 };
 
 /** Optional badge shown on a card, e.g. peer-reviewed. Only set when true. */
