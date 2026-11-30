@@ -95,6 +95,13 @@ export const EXPERIENCE: Role[] = [
 export const PUBLISHED: { title: Bi; where: Bi }[] = [
   {
     title: {
+      ar: 'من ريع النفط إلى ريع الحوسبة: حدود السيادة الرقمية في الخليج ومفارقة الثروة التابعة',
+      en: 'From Oil Rents to Compute Rents: The Limits of Digital Sovereignty in the Gulf and the Paradox of Dependent Wealth',
+    },
+    where: { ar: 'تحليلات اقتصادية، المركز العربي للأبحاث ودراسة السياسات، نوفمبر 2026', en: 'Economic Analyses — Arab Center for Research and Policy Studies, November 2026' },
+  },
+  {
+    title: {
       ar: 'القيد التجاري لنقطة الاختناق: التأمين وأمن الخليج بعد صدمة مضيق هرمز 2026',
       en: 'The Chokepoint’s Commercial Bind: Insurance and Gulf Security after the 2026 Strait of Hormuz Shock',
     },
