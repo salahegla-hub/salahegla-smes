@@ -13,7 +13,7 @@ status: published
 peerReviewed: false
 publishDate: 2026-09-01
 displayDate: "سبتمبر 2026"
-pdfUrl: "/files/reports/nmoq-national-economic-asset.docx"
+pdfUrl: "/files/reports/nmoq-national-economic-asset.pdf"
 relatedArticles: ["report-qatar-creative-cultural-industries"]
 references:
   - "بوابة البيانات المفتوحة، ملف زوار المتاحف والمعارض شهريًا حسب المتحف (تصدير سبتمبر 2026)."

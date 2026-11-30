@@ -60,8 +60,8 @@ export const ui = {
     'home.projects.h': 'أطر عمل ونماذج تحليلية',
     'home.projects.all': 'كل المشاريع',
     'home.credentials.eyebrow': 'مؤشّرات موثّقة',
-    'home.credentials.h': 'خلفية موثّقة بالسيرة الذاتية',
-    'home.credentials.note': 'كل رقم هنا مأخوذ من السيرة الذاتية ويمكن التحقّق منه؛ ولا تُعرض أي أرقام تقديرية أو ترويجية.',
+    'home.credentials.h': 'خلفية مهنية موثّقة',
+    'home.credentials.note': 'كل رقم هنا موثّق، ولا تُعرض أي أرقام تقديرية أو ترويجية.',
 
     // --- about ---
     'about.title': 'من أنا: السيرة المهنية والخبرات والأبحاث',
@@ -232,8 +232,8 @@ export const ui = {
     'home.projects.h': 'Analytical frameworks and models',
     'home.projects.all': 'All projects',
     'home.credentials.eyebrow': 'Verified indicators',
-    'home.credentials.h': 'A background documented in the CV',
-    'home.credentials.note': 'Every figure here is taken from the CV and can be verified; no estimated or promotional numbers are shown.',
+    'home.credentials.h': 'A documented professional background',
+    'home.credentials.note': 'Every figure here is documented; no estimated or promotional numbers are shown.',
 
     'about.title': 'About — Professional background, experience and research',
     'about.desc': 'Professional biography, work experience, academic qualifications, research output and working method.',
