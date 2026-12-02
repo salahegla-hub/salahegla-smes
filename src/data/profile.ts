@@ -198,7 +198,12 @@ export const CREDENTIALS: { value: string; label: Bi; note: Bi }[] = [
     note: { ar: 'سلسلة تحليلات اقتصادية، المركز العربي للأبحاث ودراسة السياسات', en: 'Economic Analyses series — Arab Center for Research and Policy Studies' },
   },
   {
-    value: '+14',
+    /* Counted from WORKING_PAPERS — the same list the About page prints and
+       puts a count beside — so the home page and the About page cannot drift
+       apart as papers are added. The figure was already correct when typed by
+       hand; deriving it keeps it correct. The "+" is kept because it is the
+       claim being made: at least this many, these being the ones listed. */
+    value: `+${WORKING_PAPERS.length}`,
     label: { ar: 'ورقة عمل بحثية', en: 'research working papers' },
     note: { ar: 'معهد الدوحة للدراسات العليا، 2021–2025', en: 'Doha Institute for Graduate Studies, 2021–2025' },
   },

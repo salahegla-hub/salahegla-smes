@@ -44,21 +44,19 @@ export const CONTENT_TYPES = [
 
 
 /** Four public sections: research papers, articles, critical readings and
- *  economic reports. Derived from contentType so existing entries need no
- *  frontmatter change.
- *  NOTE: 'articles' stays the fallback, so any future type added without
- *  being listed below lands there rather than breaking the build. */
-export const RESEARCH_TYPES = ['research-paper', 'working-paper', 'policy-brief', 'economic-analysis', 'presentation', 'literature-review'] as const;
-export const ARTICLE_TYPES = ['article', 'guide', 'case-study'] as const;
-export const READING_TYPES = ['critical-reading'] as const;
-export const REPORT_TYPES = ['economic-report'] as const;
+ *  economic reports. The taxonomy itself lives in ./lib/sections.mjs, in plain
+ *  JavaScript, so that astro.config.mjs can import the same lists to build
+ *  sitemap URLs — it cannot import this file, which depends on `astro:content`.
+ *  Re-exported here so every existing import site stays valid. */
+export {
+  RESEARCH_TYPES,
+  ARTICLE_TYPES,
+  READING_TYPES,
+  REPORT_TYPES,
+  SECTIONS,
+  sectionOf,
+} from './lib/sections.mjs';
 export type Section = 'research' | 'articles' | 'readings' | 'reports';
-export const sectionOf = (t: string): Section => {
-  if ((RESEARCH_TYPES as readonly string[]).includes(t)) return 'research';
-  if ((READING_TYPES as readonly string[]).includes(t)) return 'readings';
-  if ((REPORT_TYPES as readonly string[]).includes(t)) return 'reports';
-  return 'articles';
-};
 
 export const STATUSES = ['published', 'draft', 'coming-soon', 'archived'] as const;
 
@@ -119,7 +117,12 @@ const articles = defineCollection({
      *  where a whole batch can share one publish month and a date sort would
      *  then be arbitrary. */
     issue: z.number().int().positive().optional(),
-    author: z.string().default('صلاح الدين مازن العجلة'),
+    /** Set this ONLY to override the byline — for a co-authored work, or when a
+     *  publisher printed the name in some other form. Left unset (the normal
+     *  case) the page falls back to the site name FOR ITS OWN LANGUAGE. It used
+     *  to default to the Arabic name here in the schema, which put an Arabic
+     *  byline on all 16 English papers that did not override it. */
+    author: z.string().optional(),
     publishDate: z.coerce.date(),
     /** Shown instead of the formatted date when only the year is known —
      *  avoids printing an invented month. */
@@ -136,6 +139,26 @@ const articles = defineCollection({
      *  source paper were the author's own published work. */
     sourceCitation: z.string().optional(),
     sourceUrl: z.string().url().optional(),
+    /* ---- Google Scholar citation metadata ----
+       `publishedIn` is one free-text line written for a human reader
+       ("مجلة عُمران، العدد 53، المجلد 14، صيف 2025، ص 123–147"). Scholar needs
+       the same facts in separate fields to match a page to a real publication
+       record, so they are given here rather than parsed back out of that line.
+       Set these only for work published elsewhere; they stay empty otherwise. */
+    /** The journal name EXACTLY as the indexer already holds it, which is not
+     *  always its full official name: Scholar files the Omran paper under
+     *  «عمران للعلوم الاجتماعية والإنسانية» and "Omran", without «مجلة» and
+     *  without the subtitle. Matching that string is what lets the page join
+     *  the existing record instead of starting a duplicate beside it. The
+     *  human-readable form stays in `publishedIn`. */
+    citationJournal: z.string().optional(),
+    /** Use for a publisher or series that is not a journal. Ignored when
+     *  citationJournal is set, since Scholar expects one or the other. */
+    citationPublisher: z.string().optional(),
+    citationVolume: z.string().optional(),
+    citationIssue: z.string().optional(),
+    citationFirstPage: z.string().optional(),
+    citationLastPage: z.string().optional(),
     references: z.array(z.string()).default([]),
     relatedArticles: z.array(z.string()).default([]), // translationKeys
     ...seo,

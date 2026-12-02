@@ -12,6 +12,7 @@ peerReviewed: false
 featured: true
 publishedIn: "المركز العربي للأبحاث ودراسة السياسات، سلسلة «تحليلات اقتصادية»"
 author: "صلاح الدين مازن العجلة"
+citationPublisher: "المركز العربي للأبحاث ودراسة السياسات"
 publishDate: 2026-11-29
 displayDate: "نوفمبر 2026"
 pdfUrl: "/files/from-oil-rents-to-compute-rents.pdf"

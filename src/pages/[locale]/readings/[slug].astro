@@ -8,7 +8,7 @@ import Icon from '../../../components/Icon.astro';
 import Newsletter from '../../../components/Newsletter.astro';
 import '../../../styles/prose.css';
 import '../../../styles/article.css';
-import { useT, rel, fmtDate, readingTime, SITE, type Locale } from '../../../i18n/ui';
+import { useT, rel, fmtDate, readingTime, readingLabel, SITE, type Locale } from '../../../i18n/ui';
 import { CATEGORY_LABELS, TYPE_LABELS, sectionOf } from '../../../content.config';
 import { resolveRelatedArticles, translatedSlug } from '../../../lib/content';
 import { hasTOC } from '../../../lib/toc';
@@ -24,9 +24,13 @@ const locale = entry.data.locale as Locale;
 const t = useT(locale);
 const d = entry.data;
 const { Content, headings } = await render(entry);
-const mins = readingTime(entry.body ?? '');
+const mins = readingLabel(readingTime(entry.body ?? ''), locale);
 /* Decides the desktop grid: no contents, no side column (and no empty gutter). */
 const withTOC = hasTOC(headings);
+
+/** The byline. `author` is only set to override; otherwise the name follows
+ *  the page's own language. */
+const authorName = d.author ?? (locale === 'ar' ? SITE.nameAr : SITE.nameEn);
 
 const SECTION = { ar: 'قراءات نقدية', en: 'Critical readings' };
 
@@ -98,9 +102,9 @@ const schema = [
         <h1>{d.title}</h1>
         {d.subtitle && <p class="a-hero__sub">{d.subtitle}</p>}
         <div class="meta a-hero__meta">
-          <span><Icon name="user" />{d.author}</span>
+          <span><Icon name="user" />{authorName}</span>
           <span><Icon name="calendar" /><time datetime={d.publishDate.toISOString()}>{d.displayDate ?? fmtDate(d.publishDate, locale)}</time></span>
-          <span><Icon name="clock" />{mins} {t('articles.readingTime')}</span>
+          <span><Icon name="clock" />{mins}</span>
           {d.updatedDate && (
             <span>{t('articles.updated')}: <time datetime={d.updatedDate.toISOString()}>{fmtDate(d.updatedDate, locale)}</time></span>
           )}

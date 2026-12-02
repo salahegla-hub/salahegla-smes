@@ -11,6 +11,11 @@ status: "published"
 peerReviewed: true
 publishedIn: "مجلة عُمران، العدد 53، المجلد 14، صيف 2025، ص 123–147"
 author: "صلاح الدين مازن العجلة"
+citationJournal: "عمران للعلوم الاجتماعية والإنسانية"
+citationVolume: "14"
+citationIssue: "53"
+citationFirstPage: "123"
+citationLastPage: "147"
 publishDate: 2025-07-01
 featured: true
 pdfUrl: "/files/omran-53-2025-elegla.pdf"

@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
-import { useT, rel, SITE, LOCALES, type Locale } from '../../i18n/ui';
+import { useT, rel, SITE, LOCALES, NAME_ALSO_PUBLISHED, type Locale } from '../../i18n/ui';
 import { BIO, EXPERTISE, EXPERIENCE, EDUCATION, PUBLISHED, WORKING_PAPERS, CERTS, TOOLS, METHOD } from '../../data/profile';
 
 export function getStaticPaths() { return LOCALES.map((locale) => ({ params: { locale } })); }
@@ -10,6 +10,30 @@ const locale = Astro.params.locale as Locale;
 const t = useT(locale);
 const L = (b: { ar: string; en: string }) => b[locale];
 const name = locale === 'ar' ? SITE.nameAr : SITE.nameEn;
+
+/* The other spellings, as ONE text node.
+   Built here rather than as a span per name because markup between the names
+   introduces whitespace the Arabic comma must not have in front of it, and
+   leaves each separator free to be stranded alone at a line break. As plain
+   text the comma stays glued to the name it follows and the line wraps at the
+   space after it, which is where a line is supposed to break.
+   Every name is wrapped in U+2068 FIRST STRONG ISOLATE … U+2069 POP
+   DIRECTIONAL ISOLATE. FSI takes each name's direction from its own first
+   letter, so the Arabic spelling reads correctly inside the English line and
+   the transliterations inside the Arabic one, and no separator can be pulled
+   to the wrong side of a name. It needs no guess about which script a name
+   is in — which a leading-character test would get wrong the first time a
+   name began with a digit or a quotation mark.
+   The spaces inside a name become non-breaking, so a narrow column breaks the
+   line at a separator and never inside a name. On a phone the list otherwise
+   put "Salah Eldin" on one line and "Mazen Al-Ajla" on the next, which reads
+   as two entries rather than one name. */
+const FSI = '⁨';
+const PDI = '⁩';
+const NBSP = ' ';
+const alsoPublishedAs = NAME_ALSO_PUBLISHED.map((n) => `${FSI}${n.replace(/ /g, NBSP)}${PDI}`).join(
+  locale === 'ar' ? '، ' : ', ',
+);
 ---
 <Base locale={locale} title={`${t('about.title')} · ${name}`} description={t('about.desc')} path="about" ogType="profile">
   <div class="wrap"><Breadcrumbs locale={locale} items={[{ label: t('nav.about') }]} /></div>
@@ -19,11 +43,23 @@ const name = locale === 'ar' ? SITE.nameAr : SITE.nameEn;
       <div>
         <span class="shead__eyebrow">{t('about.bio')}</span>
         <h1>{name}</h1>
+
+        {/* The other spellings this work carries, so a reader who arrived from
+            a citation under one of them knows they are in the right place. */}
+        <p class="ab-also">
+          <span class="ab-also__k">{t('about.alsoAs')}:</span> {alsoPublishedAs}
+        </p>
+
         <p class="lead ab-bio">{L(BIO)}</p>
         <div class="ab-links">
           <a class="btn btn--gold" href={rel(locale, 'contact')}>{t('nav.cta')}</a>
           <a class="btn btn--outline ltr" href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><Icon name="linkedin" />LinkedIn</a>
+          <a class="btn btn--outline ltr" href={SITE.orcid} target="_blank" rel="noopener noreferrer"><Icon name="orcid" />ORCID</a>
+          {SITE.scholar && (
+            <a class="btn btn--outline ltr" href={SITE.scholar} target="_blank" rel="noopener noreferrer"><Icon name="scholar" />Google Scholar</a>
+          )}
         </div>
+        <p class="ab-orcid ltr">{SITE.orcidLabel}</p>
       </div>
       <picture class="ab-photo">
         <source srcset="/images/portrait-480.webp 480w, /images/portrait-720.webp 720w" sizes="240px" type="image/webp" />
@@ -134,9 +170,14 @@ const name = locale === 'ar' ? SITE.nameAr : SITE.nameEn;
 <style>
   .ab-hero { padding-block-start: clamp(20px, 3vw, 32px) }
   .ab-hero__in { display: grid; grid-template-columns: 1fr auto; gap: clamp(24px, 4vw, 48px); align-items: start }
-  .ab-hero h1 { margin-block: 8px 16px }
+  .ab-hero h1 { margin-block: 8px 10px }
+  /* Secondary information: present for anyone checking they have the right
+     author, quiet enough not to compete with the name above it. */
+  .ab-also { color: var(--text-3); font-size: .9rem; line-height: 1.9; max-width: 68ch; margin-block-end: 16px }
+  .ab-also__k { font-weight: 600; color: var(--text-2) }
   .ab-bio { max-width: 68ch; color: var(--text) }
   .ab-links { display: flex; flex-wrap: wrap; gap: 11px; margin-block-start: 24px }
+  .ab-orcid { color: var(--text-3); font-size: .82rem; margin-block-start: 10px }
   .ab-photo img { width: 220px; border-radius: var(--r); border: 1px solid var(--line) }
   .xcard { flex-direction: row; gap: 16px; align-items: flex-start }
   .xcard__ic { width: 46px; height: 46px; border-radius: 11px; background: var(--gold-tint); display: grid; place-items: center; flex: none }

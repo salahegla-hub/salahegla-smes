@@ -11,7 +11,7 @@ status: "published"
 peerReviewed: false
 featured: true
 publishedIn: "Arab Center for Research and Policy Studies — Economic Analyses series"
-author: "Salah Eldin Mazen Al-Ajla"
+citationPublisher: "Arab Center for Research and Policy Studies"
 publishDate: 2026-08-11
 pdfUrl: "/files/hormuz-2026-insurance-gulf-security.pdf"
 ---
@@ -45,4 +45,4 @@ The paper concludes that chokepoint security has become closer to a regional pub
 
 Published on 11 August 2026 in the *Economic Analyses* series of the Economic Studies Unit, Arab Center for Research and Policy Studies. All publication rights are reserved to the Center. The full text (in Arabic) is available on the [Center's website](https://www.dohainstitute.org/ar/economic-studies/Pages/gulf-chokehold-insurance-and-security-following-the-strait-of-hormuz-shock.aspx).
 
-**Suggested citation:** Salah Eldin Mazen Al-Ajla, "The Chokepoint's Commercial Bind: Insurance and Gulf Security after the 2026 Strait of Hormuz Shock" [in Arabic], *Economic Analyses*, Arab Center for Research and Policy Studies, 11 August 2026.
+**Suggested citation:** Salaheldean Elegla, "The Chokepoint's Commercial Bind: Insurance and Gulf Security after the 2026 Strait of Hormuz Shock" [in Arabic], *Economic Analyses*, Arab Center for Research and Policy Studies, 11 August 2026.

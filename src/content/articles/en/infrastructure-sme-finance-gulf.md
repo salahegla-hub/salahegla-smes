@@ -10,7 +10,6 @@ tags: ["Gulf economies", "Credit infrastructure", "Open banking", "Digital ident
 contentType: "working-paper"
 status: "published"
 peerReviewed: false
-author: "Salah Eldin Mazen Al-Ajla"
 publishDate: 2026-07-01
 featured: true
 

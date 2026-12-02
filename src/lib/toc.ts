@@ -19,3 +19,18 @@ export const tocItems = (headings: Heading[]): Heading[] =>
 
 /** Under three entries a contents list costs more attention than it saves. */
 export const hasTOC = (headings: Heading[]): boolean => tocItems(headings).length >= 3;
+
+/** The headings these papers use for their own abstract, in both languages,
+ *  with and without the shadda on «الملخّص». */
+const ABSTRACT_HEADING = /^(?:الملخّص|الملخص|ملخّص|ملخص|موجز|Abstract|Summary)$/i;
+
+/** True when the paper already opens with an abstract of its own.
+ *
+ *  A research page prints its `excerpt` as a standing abstract near the title,
+ *  which is what a reader who has just landed and what Google Scholar both
+ *  need. Most of these papers, though, already carry an «الملخّص» / "Abstract"
+ *  section written into the body — two blocks under the same heading, worded
+ *  differently, read as an editing mistake rather than as two deliberate
+ *  summaries. Where the body has one, the page leaves it to do the job. */
+export const bodyHasAbstract = (headings: Heading[]): boolean =>
+  headings.some((h) => h.depth === 2 && ABSTRACT_HEADING.test(h.text.trim()));

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { DIR, HTML_LANG, OG_LOCALE, SITE, useT, otherLocale, type Locale } from '../i18n/ui';
+import { DIR, HTML_LANG, NAME_VARIANTS, OG_LOCALE, SITE, useT, otherLocale, type Locale } from '../i18n/ui';
 
 export interface Props {
   locale: Locale;
@@ -18,6 +18,10 @@ export interface Props {
   noindex?: boolean;
   /** Extra JSON-LD graph nodes for this page. */
   schema?: Record<string, any>[];
+  /** Google Scholar citation_* meta tags. Keys are emitted verbatim; empty
+   *  and undefined values are skipped, so a caller can pass a field it does
+   *  not have without printing an empty tag. */
+  citation?: Record<string, string | number | undefined>;
   bodyClass?: string;
 }
 
@@ -32,6 +36,7 @@ const {
   ogImage = '/images/og-default.png',
   noindex = false,
   schema = [],
+  citation = {},
   bodyClass = '',
 } = Astro.props;
 
@@ -48,22 +53,49 @@ const altUrl =
 const fullName = locale === 'ar' ? SITE.nameAr : SITE.nameEn;
 const ogImageUrl = new URL(ogImage, SITE.url).href;
 
-/* ---- Structured data: Person + WebSite always present (brief §17) ---- */
+/* ---- Structured data: Person + WebSite always present (brief §17) ----
+   There is deliberately ONE Person node for the whole site, carried on every
+   page by @id. A second Person block on the home page would describe the same
+   human twice and leave a search engine to guess which is authoritative —
+   the very ambiguity the name variants below exist to remove.
+
+   `name` follows the page language; every other spelling this work has
+   appeared under goes in alternateName, so the Arabic and the transliterated
+   bylines resolve to one author rather than five.
+
+   knowsAbout is bilingual on both language versions on purpose: the subject
+   is searched in Arabic and in English, and the two Arabic phrasings of
+   "SME finance" are both in circulation. */
 const personNode = {
   '@type': 'Person',
   '@id': `${SITE.url}/#person`,
   name: fullName,
-  alternateName: locale === 'ar' ? SITE.nameEn : SITE.nameAr,
-  url: SITE.url,
+  alternateName: NAME_VARIANTS.filter((n) => n !== fullName),
+  url: `${SITE.url}/`,
   email: `mailto:${SITE.email}`,
   telephone: SITE.phoneHref,
   jobTitle: locale === 'ar' ? 'باحث اقتصادي' : 'Economic Researcher',
   address: { '@type': 'PostalAddress', addressLocality: locale === 'ar' ? 'الدوحة' : 'Doha', addressCountry: 'QA' },
-  sameAs: [SITE.linkedin],
-  knowsAbout:
-    locale === 'ar'
-      ? ['اقتصاديات التنمية', 'تمويل التنمية', 'تمويل المنشآت الصغيرة والمتوسطة', 'دراسات الجدوى', 'التحليل المالي', 'التحليل الائتماني']
-      : ['Development economics', 'Development finance', 'SME finance', 'Feasibility studies', 'Financial analysis', 'Credit analysis'],
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: locale === 'ar' ? 'معهد الدوحة للدراسات العليا' : 'Doha Institute for Graduate Studies',
+  },
+  sameAs: [SITE.linkedin, SITE.orcid, SITE.scholar].filter(Boolean),
+  knowsAbout: [
+    'SME finance',
+    'تمويل المنشآت الصغيرة والمتوسطة',
+    'تمويل المشروعات الصغيرة والمتوسطة',
+    'Credit analysis',
+    'التحليل الائتماني',
+    'Development finance',
+    'تمويل التنمية',
+    'Development economics',
+    'اقتصاديات التنمية',
+    'Feasibility studies',
+    'دراسات الجدوى',
+    'Financial analysis',
+    'التحليل المالي',
+  ],
 };
 
 const websiteNode = {
@@ -108,6 +140,14 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [personNode, websit
     <meta name="twitter:image" content={ogImageUrl} />
 
     <meta name="author" content={fullName} />
+
+    <!-- Google Scholar reads these, not the body text and not the JSON-LD. -->
+    {
+      Object.entries(citation).map(
+        ([name, value]) => value !== undefined && value !== '' && <meta name={name} content={String(value)} />,
+      )
+    }
+
     <meta name="theme-color" content="#0B1F33" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link

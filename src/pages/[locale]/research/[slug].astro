@@ -8,10 +8,10 @@ import Icon from '../../../components/Icon.astro';
 import Newsletter from '../../../components/Newsletter.astro';
 import '../../../styles/prose.css';
 import '../../../styles/article.css';
-import { useT, rel, fmtDate, readingTime, SITE, type Locale } from '../../../i18n/ui';
+import { useT, rel, fmtDate, readingTime, readingLabel, SITE, type Locale } from '../../../i18n/ui';
 import { CATEGORY_LABELS, TYPE_LABELS, sectionOf } from '../../../content.config';
 import { resolveRelatedArticles, translatedSlug } from '../../../lib/content';
-import { hasTOC } from '../../../lib/toc';
+import { hasTOC, bodyHasAbstract } from '../../../lib/toc';
 
 export async function getStaticPaths() {
   // "coming-soon" entries deliberately get no page — cards link nowhere (§8.4)
@@ -24,9 +24,13 @@ const locale = entry.data.locale as Locale;
 const t = useT(locale);
 const d = entry.data;
 const { Content, headings } = await render(entry);
-const mins = readingTime(entry.body ?? '');
+const mins = readingLabel(readingTime(entry.body ?? ''), locale);
 /* Decides the desktop grid: no contents, no side column (and no empty gutter). */
 const withTOC = hasTOC(headings);
+
+/** The byline. `author` is only set to override; otherwise the name follows
+ *  the page's own language. */
+const authorName = d.author ?? (locale === 'ar' ? SITE.nameAr : SITE.nameEn);
 
 const [related, altSlug] = await Promise.all([
   resolveRelatedArticles(d.relatedArticles, locale, d.translationKey),
@@ -49,6 +53,38 @@ const schema = [
     ...(d.publishedIn ? { isPartOf: d.publishedIn } : {}),
   },
 ];
+
+/* ---- Google Scholar ------------------------------------------------------
+   Scholar indexes a paper from citation_* meta tags; it does not read the
+   JSON-LD above and will not infer a date from the page.
+
+   citation_author is the name the work actually carries. For a paper published
+   elsewhere that is whatever `author` overrides it to; otherwise it is this
+   site's name for the page's language — Arabic on /ar/, the transliteration
+   on /en/ — which is also what the visible byline shows, so the two agree.
+
+   citation_pdf_url is emitted only for an actual PDF. Several entries attach a
+   .docx, and pointing Scholar at a file it cannot parse is worse than giving
+   it no file at all. */
+const pad = (n: number) => String(n).padStart(2, '0');
+const pubDate = `${d.publishDate.getUTCFullYear()}/${pad(d.publishDate.getUTCMonth() + 1)}/${pad(d.publishDate.getUTCDate())}`;
+const pdfAbs = d.pdfUrl && /\.pdf$/i.test(d.pdfUrl) ? new URL(d.pdfUrl, SITE.url).href : undefined;
+
+const citation = {
+  citation_title: d.seoTitle ?? d.title,
+  citation_author: authorName,
+  citation_publication_date: pubDate,
+  /* Keeps the Arabic original and its English translation from being merged
+     into one record with an arbitrary winner. */
+  citation_language: locale,
+  citation_journal_title: d.citationJournal,
+  citation_publisher: d.citationJournal ? undefined : d.citationPublisher,
+  citation_volume: d.citationVolume,
+  citation_issue: d.citationIssue,
+  citation_firstpage: d.citationFirstPage,
+  citation_lastpage: d.citationLastPage,
+  citation_pdf_url: pdfAbs,
+};
 ---
 
 <Base
@@ -60,6 +96,7 @@ const schema = [
   canonical={d.canonicalUrl}
   ogType="article"
   schema={schema}
+  citation={citation}
 >
   <div class="wrap">
     <Breadcrumbs locale={locale} items={[{ label: t('nav.research'), href: rel(locale, 'research') }, { label: d.title }]} />
@@ -76,9 +113,9 @@ const schema = [
         <h1>{d.title}</h1>
         {d.subtitle && <p class="a-hero__sub">{d.subtitle}</p>}
         <div class="meta a-hero__meta">
-          <span><Icon name="user" />{d.author}</span>
+          <span><Icon name="user" />{authorName}</span>
           <span><Icon name="calendar" /><time datetime={d.publishDate.toISOString()}>{d.displayDate ?? fmtDate(d.publishDate, locale)}</time></span>
-          <span><Icon name="clock" />{mins} {t('articles.readingTime')}</span>
+          <span><Icon name="clock" />{mins}</span>
           {d.updatedDate && (
             <span>{t('articles.updated')}: <time datetime={d.updatedDate.toISOString()}>{fmtDate(d.updatedDate, locale)}</time></span>
           )}
@@ -107,6 +144,16 @@ const schema = [
         )}
 
         <div class="a-main">
+          {/* Plain text in the page, open on arrival: no toggle, no summary
+              element, nothing to click. Skipped where the paper already opens
+              with an abstract of its own, so no page carries two. */}
+          {!bodyHasAbstract(headings) && (
+            <section class="a-abstract" aria-labelledby="abstract-h">
+              <h2 id="abstract-h">{t('articles.abstract')}</h2>
+              <p>{d.excerpt}</p>
+            </section>
+          )}
+
           <div class="prose">
             <Content />
           </div>

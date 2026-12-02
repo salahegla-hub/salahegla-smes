@@ -68,6 +68,37 @@
   padding: 8px 16px;
   font-size: 0.88rem;
 }
+/* The abstract. Set apart from the body so it reads as the paper's standing
+   summary rather than as its first paragraph, but always open: no toggle and
+   nothing to click. */
+.a-abstract {
+  margin-block-end: 32px;
+  padding: clamp(18px, 2.4vw, 26px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: var(--r);
+}
+.a-abstract h2 {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gold-dark);
+}
+/* Same rule as .shead__eyebrow in global.css: Arabic is cursive, so
+   letter-spacing pulls «الملخّص» apart at the joins and text-transform does
+   nothing. Both stay on the Latin side. */
+html[lang="en"] .a-abstract h2 {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.a-abstract p {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.95;
+  color: var(--text);
+}
+
 .a-refs {
   margin-block-start: 44px;
   padding-block-start: 24px;

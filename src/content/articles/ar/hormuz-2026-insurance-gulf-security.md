@@ -12,6 +12,7 @@ peerReviewed: false
 featured: true
 publishedIn: "المركز العربي للأبحاث ودراسة السياسات، سلسلة «تحليلات اقتصادية»"
 author: "صلاح الدين مازن العجلة"
+citationPublisher: "المركز العربي للأبحاث ودراسة السياسات"
 publishDate: 2026-08-11
 pdfUrl: "/files/hormuz-2026-insurance-gulf-security.pdf"
 ---

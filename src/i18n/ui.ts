@@ -7,7 +7,7 @@ export const HTML_LANG: Record<Locale, string> = { ar: 'ar', en: 'en' };
 export const LOCALE_NAME: Record<Locale, string> = { ar: 'العربية', en: 'English' };
 export const OG_LOCALE: Record<Locale, string> = { ar: 'ar_QA', en: 'en_US' };
 
-/** Verified personal details — sourced from the CV. Never edit to unverified values. */
+/** Verified personal details. Never edit to unverified values. */
 export const SITE = {
   url: 'https://salahegla.com',
   email: 'salah.egla@gmail.com',
@@ -15,12 +15,51 @@ export const SITE = {
   phoneHref: '+97430606821',
   linkedin: 'https://www.linkedin.com/in/salaheldeen-ijla/',
   linkedinLabel: 'linkedin.com/in/salaheldeen-ijla',
+  orcid: 'https://orcid.org/0009-0001-5820-6218',
+  orcidLabel: '0009-0001-5820-6218',
+  /** Google Scholar profile. Stored without `hl=`, so a visitor gets the
+   *  profile in their own language rather than one forced on them.
+   *  Empty here would omit the About link and the sameAs entry entirely,
+   *  which is how this stayed out of the markup until the ID was confirmed. */
+  scholar: 'https://scholar.google.com/citations?user=iAPPresAAAAJ',
   nameAr: 'صلاح الدين مازن العجلة',
-  nameEn: 'Salah Eldin Mazen Al-Ajla',
+  nameEn: 'Salaheldean Elegla',
   cityAr: 'الدوحة، قطر',
   cityEn: 'Doha, Qatar',
   tagEn: 'Economic Researcher',
 } as const;
+
+/* ============================================================
+   ONE AUTHOR, SEVERAL SPELLINGS
+   This work has appeared under more than one transliteration.
+   Search engines and Google Scholar treat each spelling as a
+   different person unless the variants are declared, which
+   splits the citation record. They are declared in two places:
+   the About page prints them for a human reader, and the Person
+   JSON-LD carries them as alternateName for a machine.
+   `nameAr` and `nameEn` above are the names actually displayed;
+   these are only ever listed, never used as a byline.
+   ============================================================ */
+
+/** Printed on the About page under "Also published as". */
+export const NAME_ALSO_PUBLISHED = [
+  'صلاح الدين العجلة',
+  'Salah Eldin Mazen Al-Ajla',
+  'Salaheldeen Ijla',
+] as const;
+
+/** Every spelling, for Person.alternateName. Two of these are listed here and
+ *  not on the About page: the short form the domain uses, and the initialised
+ *  form Google Scholar carries on the English version of the Omran paper.
+ *  Neither is a name to print under a title, but both are names a search
+ *  engine has already indexed, and an unlisted variant is a second author. */
+export const NAME_VARIANTS = [
+  SITE.nameAr,
+  SITE.nameEn,
+  ...NAME_ALSO_PUBLISHED,
+  'Salah Egla',
+  'SM Elegla',
+] as const;
 
 export const ui = {
   ar: {
@@ -68,6 +107,7 @@ export const ui = {
     'about.desc': 'السيرة المهنية والخبرات العملية والمؤهّلات الأكاديمية والأوراق البحثية ومنهجية العمل.',
     'about.h1': 'من أنا',
     'about.bio': 'نبذة مهنية',
+    'about.alsoAs': 'يُنشر له أيضًا باسم',
     'about.expertise': 'مجالات الخبرة',
     'about.interests': 'الاهتمامات البحثية',
     'about.experience': 'الخبرات العملية',
@@ -117,7 +157,7 @@ export const ui = {
     'articles.readMore': 'اقرأ المقال',
     'articles.comingSoon': 'قيد الإعداد',
     'articles.comingSoonNote': 'هذا العمل قيد الإعداد ولم يُنشر بعد.',
-    'articles.readingTime': 'دقيقة قراءة',
+    'articles.abstract': 'الملخّص',
     'articles.published': 'تاريخ النشر',
     'articles.updated': 'آخر تحديث',
     'articles.author': 'الكاتب',
@@ -239,6 +279,7 @@ export const ui = {
     'about.desc': 'Professional biography, work experience, academic qualifications, research output and working method.',
     'about.h1': 'About',
     'about.bio': 'Professional profile',
+    'about.alsoAs': 'Also published as',
     'about.expertise': 'Areas of expertise',
     'about.interests': 'Research interests',
     'about.experience': 'Professional experience',
@@ -285,7 +326,7 @@ export const ui = {
     'articles.readMore': 'Read the article',
     'articles.comingSoon': 'Coming soon',
     'articles.comingSoonNote': 'This work is in preparation and has not been published yet.',
-    'articles.readingTime': 'min read',
+    'articles.abstract': 'Abstract',
     'articles.published': 'Published',
     'articles.updated': 'Updated',
     'articles.author': 'Author',
@@ -399,12 +440,81 @@ export function fmtDate(d: Date | string, locale: Locale): string {
   }).format(date);
 }
 
-/** Reading time from a Markdown body — Arabic and Latin aware. */
-export function readingTime(body: string): number {
-  const text = body
+/* ============================================================
+   READING TIME
+   Three kinds of text were previously counted as prose and are
+   not read as prose:
+     1. the bibliography, which is looked up, not read start to
+        finish — in the longest paper here it is 3,612 of 21,186
+        words, a sixth of the total;
+     2. table rows, which are scanned, not read — another 1,464
+        words there, so they are counted at a scanning rate;
+     3. tokens left behind by the Markdown syntax itself. The old
+        pass turned `-` into a space, which also split "2021-2025"
+        and "COVID-19" into two words each, and counted bare `\`
+        and `.` as words.
+   Together these inflated that paper from 93 to 119 minutes.
+   What remains is genuine length: it really is a 16,000-word
+   working paper, and no formula will make that a short read.
+   ============================================================ */
+
+/** Arabic and English headings that open a reference list. Everything from
+ *  the first match to the end of the body stops counting as reading. */
+const REF_HEADING =
+  /^\s{0,3}#{1,4}\s*(المراجع|قائمة المراجع|المصادر|المصادر والمراجع|ثبت المراجع|References|Bibliography|Works cited)\s*:?\s*$/i;
+
+const PROSE_WPM = 180;
+/** A table is read by eye, not word by word. */
+const SCAN_WPM = 400;
+
+const isTableRow = (line: string) => /^\s*\|/.test(line);
+
+/** Words in a Markdown fragment: a token counts only if it carries a letter
+ *  or a digit, which drops the syntax the stripping leaves behind. */
+function countWords(md: string): number {
+  return md
     .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/!?\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/[#>*_`|\-]/g, ' ');
-  const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 180));
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ') // images: nothing to read
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, ' $1 ') // links: keep the text, drop the URL
+    .replace(/[#>*_`|~]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/** Minutes to read a Markdown body — Arabic and Latin aware. */
+export function readingTime(body: string): number {
+  const lines = body.split(/\r?\n/);
+  const refs = lines.findIndex((l) => REF_HEADING.test(l));
+  const read = refs === -1 ? lines : lines.slice(0, refs);
+
+  const prose = countWords(read.filter((l) => !isTableRow(l)).join('\n'));
+  const tables = countWords(read.filter(isTableRow).join('\n'));
+
+  return Math.max(1, Math.round(prose / PROSE_WPM + tables / SCAN_WPM));
+}
+
+/* Arabic counted nouns do not take one plural. 1 is singular and drops the
+   numeral, 2 takes the dual, 3–10 take the broken plural, and 11 upwards
+   return to the singular. "7 دقيقة" and "3 دقائق" are not interchangeable,
+   so the number decides the word. */
+const arCounted = (n: number, [one, two, few, many]: [string, string, string, string]) =>
+  n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+
+const AR_MIN: [string, string, string, string] = ['دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'];
+const AR_HOUR: [string, string, string, string] = ['ساعة', 'ساعتان', 'ساعات', 'ساعة'];
+
+/** "12 min read" — but "1 hr 33 min read" past the hour, because a bare
+ *  "93 min read" reads as a broken number rather than a long paper. */
+export function readingLabel(mins: number, locale: Locale): string {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+
+  if (locale === 'ar') {
+    if (mins < 60) return `${arCounted(mins, AR_MIN)} قراءة`;
+    const hours = arCounted(h, AR_HOUR);
+    return m ? `${hours} و${arCounted(m, AR_MIN)} قراءة` : `${hours} قراءة`;
+  }
+
+  if (mins < 60) return `${mins} min read`;
+  return m ? `${h} hr ${m} min read` : `${h} hr read`;
 }

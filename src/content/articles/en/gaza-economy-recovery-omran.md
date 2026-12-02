@@ -10,7 +10,11 @@ contentType: "research-paper"
 status: "published"
 peerReviewed: true
 publishedIn: "Omran Journal — Issue 53, Vol. 14, Summer 2025, pp. 123–147"
-author: "Salah Eldin Mazen Al-Ajla"
+citationJournal: "Omran"
+citationVolume: "14"
+citationIssue: "53"
+citationFirstPage: "123"
+citationLastPage: "147"
 publishDate: 2025-07-01
 featured: true
 pdfUrl: "/files/omran-53-2025-elegla.pdf"
@@ -26,7 +30,7 @@ seoDescription: "Peer-reviewed research in Omran Journal (Issue 53, Summer 2025)
 | **Issue** | Issue 53, Volume 14, Summer 2025 — pp. 123–147 |
 | **DOI** | [10.31430/DDMU4071](https://doi.org/10.31430/DDMU4071) |
 | **Type** | Peer-reviewed research |
-| **Author** | Salah Eldin Mazen Al-Ajla |
+| **Author** | Salaheldean Elegla |
 
 ## Abstract
 
