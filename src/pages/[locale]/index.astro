@@ -2,10 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
 import Newsletter from '../../components/Newsletter.astro';
-import { useT, rel, fmtDate, LOCALES, SITE, type Locale } from '../../i18n/ui';
-import { getArticles, getProjects } from '../../lib/content';
+import { useT, rel, LOCALES, SITE, type Locale } from '../../i18n/ui';
+import { getSMEWorks, getNonSMEWorks, getProjects } from '../../lib/content';
 import { EXPERTISE, CREDENTIALS } from '../../data/profile';
 import { sectionOf } from '../../content.config';
 
@@ -17,57 +16,30 @@ const locale = Astro.params.locale as Locale;
 const t = useT(locale);
 const L = (b: { ar: string; en: string }) => b[locale];
 
-/* The homepage feed merges ALL FOUR sections and sorts purely by date, so the
-   newest thing published always surfaces first regardless of its type.
-   This keeps the front page current with zero manual maintenance. */
-const [researchPapers, generalArticles, readings, reports, projects] = await Promise.all([
-  getArticles(locale, { section: 'research' }),
-  getArticles(locale, { section: 'articles' }),
-  getArticles(locale, { section: 'readings' }),
-  getArticles(locale, { section: 'reports' }),
+/* The page is built around one split: the SME body of work, and everything
+   else. Both lists are derived from src/data/smes.mjs, so neither is hand-kept
+   and no work can appear under both headings. */
+const [smeWorks, otherWorks, projects] = await Promise.all([
+  getSMEWorks(locale),
+  getNonSMEWorks(locale),
   getProjects(locale),
 ]);
 
-const merged = [...researchPapers, ...generalArticles, ...readings, ...reports].sort(
-  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
-);
+const latestSME = smeWorks.slice(0, 6);
+const latestOther = otherWorks.slice(0, 6);
 
-/* The newest item gets a pinned card AND leads the grid below — the owner
-   wants the latest publication visible in both places. */
-const featured = merged[0];
-const latest = merged.slice(0, 6);
-
-const researchCount = researchPapers.length;
-const articlesCount = generalArticles.length;
-const readingsCount = readings.length;
-const reportsCount = reports.length;
-const topProjects = projects.slice(0, 2);
-
-/** Short type label for the pinned card, kept local so this page needs no extra imports. */
-function typeLabel(data: { contentType?: string; peerReviewed?: boolean }): string {
-  if (data.peerReviewed) return locale === 'ar' ? 'محكَّم ومنشور' : 'Peer-reviewed';
-  const map: Record<string, { ar: string; en: string }> = {
-    article: { ar: 'مقال', en: 'Article' },
-    'research-paper': { ar: 'ورقة بحثية', en: 'Research paper' },
-    'working-paper': { ar: 'ورقة عمل', en: 'Working paper' },
-    'policy-brief': { ar: 'موجز تحليلي', en: 'Analytical brief' },
-    'economic-analysis': { ar: 'تحليل اقتصادي', en: 'Economic analysis' },
-    guide: { ar: 'دليل عملي', en: 'Guide' },
-    'case-study': { ar: 'دراسة حالة', en: 'Case study' },
-    'critical-reading': { ar: 'قراءة نقدية', en: 'Critical reading' },
-    'economic-report': { ar: 'تقرير اقتصادي', en: 'Economic report' },
-  };
-  const hit = data.contentType ? map[data.contentType] : undefined;
-  return hit ? hit[locale] : locale === 'ar' ? 'منشور' : 'Publication';
-}
-
-/** Section-aware link for the pinned card. Every content type lives under its
- *  own route (research / articles / readings), so the href must be derived
- *  from the entry's section — a hardcoded `articles/` path 404s for research
- *  papers and readings. `sectionOf` is the single source of truth here. */
-const featuredHref = featured
-  ? rel(locale, `${sectionOf(featured.data.contentType)}/${featured.data.slug}`)
-  : '';
+/* The counts beside the «أبحاث اقتصادية أخرى» links are of NON-SME work only,
+   so they describe what that section actually leads to. Telling a reader "21
+   research papers" there, four of which were already shown under the SME
+   heading above, would be counting the same work twice on one page. */
+const otherBySection = (s: string) => otherWorks.filter((w) => sectionOf(w.data.contentType) === s).length;
+const otherLinks = [
+  { to: 'research', label: locale === 'ar' ? 'الأوراق البحثية' : 'Research papers', n: otherBySection('research') },
+  { to: 'reports', label: locale === 'ar' ? 'التقارير الاقتصادية' : 'Economic reports', n: otherBySection('reports') },
+  { to: 'articles', label: locale === 'ar' ? 'المقالات' : 'Articles', n: otherBySection('articles') },
+  { to: 'readings', label: locale === 'ar' ? 'القراءات النقدية' : 'Critical readings', n: otherBySection('readings') },
+  { to: 'projects', label: locale === 'ar' ? 'المشاريع' : 'Projects', n: projects.length },
+].filter((l) => l.n > 0);
 ---
 
 <Base
@@ -84,14 +56,10 @@ const featuredHref = featured
         <p class="hero__eyebrow">{t('home.eyebrow')}</p>
         <h1>{t('home.h1')}</h1>
         <p class="hero__sub">{t('home.sub')}</p>
+        {/* The subject of the site leads; contact follows it. */}
         <div class="hero__cta">
-          <a class="btn btn--gold" href={rel(locale, 'contact')}>{t('home.cta1')}</a>
-          <a class="btn btn--ghost" href={rel(locale, 'research')}>
-            {locale === 'ar' ? 'الأوراق البحثية' : 'Research papers'}
-          </a>
-          <a class="btn btn--ghost" href={rel(locale, 'articles')}>
-            {locale === 'ar' ? 'المقالات' : 'Articles'}
-          </a>
+          <a class="btn btn--gold" href={rel(locale, 'smes')}>{t('home.cta2')}</a>
+          <a class="btn btn--ghost" href={rel(locale, 'contact')}>{t('home.cta1')}</a>
         </div>
       </div>
       <div class="hero__fig">
@@ -112,34 +80,10 @@ const featuredHref = featured
     </div>
   </section>
 
-  <!-- ============ PINNED: newest publication, any type ============ -->
-  {
-    featured && (
-      <section class="section featsec">
-        <div class="wrap">
-          <a class="feat" href={featuredHref}>
-            <div class="feat__meta">
-              <span class="feat__flag">{locale === 'ar' ? 'آخر ما نُشر' : 'Latest'}</span>
-              <span class="feat__type">{typeLabel(featured.data)}</span>
-              {featured.data.publishedIn && !featured.data.peerReviewed && (
-                <span class="feat__pub">{locale === 'ar' ? 'منشور' : 'Published'}</span>
-              )}
-              <span class="feat__date">{fmtDate(featured.data.publishDate, locale)}</span>
-            </div>
-            <h2 class="feat__t">{featured.data.title}</h2>
-            {featured.data.subtitle && <p class="feat__sub">{featured.data.subtitle}</p>}
-            <p class="feat__x">{featured.data.excerpt}</p>
-            <span class="feat__cta">
-              {locale === 'ar' ? 'اقرأ كامل المنشور' : 'Read the full piece'}
-              <Icon name="arrow-right" />
-            </span>
-          </a>
-        </div>
-      </section>
-    )
-  }
+  <!-- ============== «مجالات العمل» — the four strands ==============
+       No call to action on these cards. They say what the work is about,
+       not that it is for hire. -->
 
-  <!-- ===================== EXPERTISE ===================== -->
   <section class="section">
     <div class="wrap">
       <div class="shead">
@@ -164,50 +108,21 @@ const featuredHref = featured
     </div>
   </section>
 
-  <!-- ============ LATEST PUBLICATIONS (research + articles + readings merged) ============ -->
+  <!-- ============ LATEST SME WORK ============ -->
   <section class="section section--tint">
     <div class="wrap">
       <div class="shead">
-        <span class="shead__eyebrow">
-          {locale === 'ar' ? 'أوراق بحثية وتقارير ومقالات وقراءات' : 'Research, reports, articles & readings'}
-        </span>
-        <h2>{locale === 'ar' ? 'أحدث المنشورات' : 'Latest publications'}</h2>
+        <span class="shead__eyebrow">{t('home.smes.eyebrow')}</span>
+        <h2>{t('home.smes.h')}</h2>
       </div>
       <div class="grid grid-3">
-        {latest.map((a) => <ArticleCard locale={locale} entry={a} />)}
+        {latestSME.map((a) => <ArticleCard locale={locale} entry={a} />)}
       </div>
-      <p class="more-row more-row--split">
-        <a class="btn btn--outline" href={rel(locale, 'research')}>
-          {locale === 'ar' ? `كل الأوراق البحثية (${researchCount})` : `All research papers (${researchCount})`}
+      <p class="more-row">
+        <a class="btn btn--outline" href={rel(locale, 'smes')}>
+          {`${t('home.smes.all')} (${smeWorks.length})`}
         </a>
-        {reportsCount > 0 && (
-          <a class="btn btn--outline" href={rel(locale, 'reports')}>
-            {locale === 'ar' ? `التقارير الاقتصادية (${reportsCount})` : `Economic reports (${reportsCount})`}
-          </a>
-        )}
-        <a class="btn btn--outline" href={rel(locale, 'articles')}>
-          {locale === 'ar' ? `كل المقالات (${articlesCount})` : `All articles (${articlesCount})`}
-        </a>
-        {readingsCount > 0 && (
-          <a class="btn btn--outline" href={rel(locale, 'readings')}>
-            {locale === 'ar' ? `القراءات النقدية (${readingsCount})` : `Critical readings (${readingsCount})`}
-          </a>
-        )}
       </p>
-    </div>
-  </section>
-
-  <!-- ===================== PROJECTS ===================== -->
-  <section class="section">
-    <div class="wrap">
-      <div class="shead">
-        <span class="shead__eyebrow">{t('home.projects.eyebrow')}</span>
-        <h2>{t('home.projects.h')}</h2>
-      </div>
-      <div class="grid grid-2">
-        {topProjects.map((p) => <ProjectCard locale={locale} entry={p} />)}
-      </div>
-      <p class="more-row"><a class="btn btn--outline" href={rel(locale, 'projects')}>{t('home.projects.all')}</a></p>
     </div>
   </section>
 
@@ -230,6 +145,32 @@ const featuredHref = featured
         }
       </div>
       <p class="creds__note">{t('home.credentials.note')}</p>
+    </div>
+  </section>
+
+  <!-- ============ «أبحاث اقتصادية أخرى» — everything outside the subject ============
+       Kept below the credentials and clearly named, so the SME work above is
+       not diluted by it and none of this is buried either. The six newest are
+       shown; the links below reach the rest, counted without the SME work. -->
+  <section class="section">
+    <div class="wrap">
+      <div class="shead">
+        <span class="shead__eyebrow">{t('home.other.eyebrow')}</span>
+        <h2>{t('home.other.h')}</h2>
+        <p>{t('home.other.lead')}</p>
+      </div>
+      <div class="grid grid-3">
+        {latestOther.map((a) => <ArticleCard locale={locale} entry={a} />)}
+      </div>
+      <p class="more-row more-row--split">
+        {
+          otherLinks.map((l) => (
+            <a class="btn btn--outline" href={rel(locale, l.to)}>
+              {`${l.label} (${l.n})`}
+            </a>
+          ))
+        }
+      </p>
     </div>
   </section>
 
@@ -301,101 +242,7 @@ const featuredHref = featured
     box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
   }
 
-  /* ---- pinned newest publication ---- */
-  .featsec {
-    padding-block-end: 0;
-  }
-  .feat {
-    display: block;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-inline-start: 4px solid var(--gold);
-    border-radius: var(--r-lg);
-    padding: clamp(22px, 3.2vw, 36px);
-    text-decoration: none;
-    color: inherit;
-    transition: border-color 0.18s ease, transform 0.18s ease;
-  }
-  .feat:hover,
-  .feat:focus-visible {
-    border-color: var(--gold);
-    transform: translateY(-2px);
-  }
-  .feat__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    margin-block-end: 14px;
-  }
-  .feat__flag {
-    background: var(--gold-tint);
-    color: var(--gold-dark);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    padding: 4px 12px;
-    border-radius: 999px;
-  }
-  .feat__type {
-    background: var(--teal-tint);
-    color: var(--teal);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 4px 12px;
-    border-radius: 999px;
-  }
-  .feat__pub {
-    background: transparent;
-    border: 1px solid rgba(196, 154, 69, 0.55);
-    color: var(--gold-dark);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 3px 12px;
-    border-radius: 999px;
-  }
-  .feat__date {
-    color: var(--text-3);
-    font-size: 0.85rem;
-  }
-  .feat__t {
-    font-size: clamp(21px, 1.5vw + 15px, 31px);
-    line-height: 1.42;
-    margin: 0;
-    max-width: 44ch;
-  }
-  .feat__sub {
-    color: var(--text-3);
-    font-size: clamp(0.98rem, 0.25vw + 0.92rem, 1.08rem);
-    line-height: 1.72;
-    margin-block-start: 10px;
-    max-width: 62ch;
-  }
-  .feat__x {
-    font-size: 0.97rem;
-    line-height: 1.85;
-    margin-block-start: 14px;
-    max-width: 74ch;
-  }
-  .feat__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--teal);
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin-block-start: 18px;
-  }
-  .feat__cta :global(svg) {
-    width: 17px;
-    height: 17px;
-    stroke: currentColor;
-  }
-  [dir='rtl'] .feat__cta :global(svg) {
-    transform: scaleX(-1);
-  }
-
-  /* ---- expertise ---- */
+  /* ---- areas of work ---- */
   .xcard {
     flex-direction: row;
     gap: 16px;

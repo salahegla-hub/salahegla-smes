@@ -27,6 +27,10 @@ const P: Record<string, string> = {
      here instead of arriving as a foreign colour block. */
   orcid:       '<circle cx="12" cy="12" r="9"/><path d="M9 10v6.5M9 7.4v.01"/><path d="M12.6 16.5V10h1.9a3.25 3.25 0 0 1 0 6.5z"/>',
   scholar:     '<path d="M12 3L2.6 8 12 13l9.4-5z"/><path d="M6.5 10.9V16c0 1.9 2.5 3.4 5.5 3.4s5.5-1.5 5.5-3.4v-5.1"/><path d="M20.5 9.2V15"/>',
+  /* The home page has asked for this one since it was written. It was never
+     defined, so the fallback below quietly drew a bullseye in place of every
+     "read on" arrow. Callers flip it for RTL with scaleX(-1). */
+  'arrow-right': '<path d="M4.5 12h14"/><path d="M12.5 5.5L19 12l-6.5 6.5"/>',
 };
 const d = P[name] ?? P.target;
 ---

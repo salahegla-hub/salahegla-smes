@@ -32,6 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { SECTIONS, sectionOf } from '../src/lib/sections.mjs';
+import { isSME } from '../src/data/smes.mjs';
 
 const BUILD_TIME = new Date();
 
@@ -97,6 +98,8 @@ export function buildLastmod() {
   const newestIn = new Map();
   /** locale -> newest date anywhere in that language */
   const newestFor = new Map();
+  /** locale -> newest date among the SME works, which is what /smes/ lists */
+  const newestSME = new Map();
 
   const note = (route, when) => {
     byPath.set(route, newer(byPath.get(route), when));
@@ -116,6 +119,9 @@ export function buildLastmod() {
     const when = parseDate(d.updatedDate) ?? parseDate(d.publishDate);
     if (!when || !d.slug) return;
     record(`/${locale}/${sectionOf(d.contentType ?? 'article')}/${d.slug}`, locale, when);
+    // The SME hub cuts across the sections, so it needs its own tally: it
+    // changes when an SME work is published, not when any work is.
+    if (isSME(d.slug)) newestSME.set(locale, newer(newestSME.get(locale), when));
   });
 
   collect('src/content/projects', (locale, d, file) => {
@@ -128,6 +134,7 @@ export function buildLastmod() {
 
   for (const [route, when] of newestIn) note(route, when);
   for (const [locale, when] of newestFor) note(`/${locale}`, when);
+  for (const [locale, when] of newestSME) note(`/${locale}/smes`, when);
 
   /* Pages written by hand rather than generated from content. */
   for (const locale of newestFor.keys()) {

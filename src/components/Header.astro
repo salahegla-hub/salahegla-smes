@@ -12,22 +12,36 @@ const other = otherLocale(locale);
 const clean = (p: string) => p.replace(/^\/+|\/+$/g, '');
 const current = clean(path);
 
-/* Labels are resolved here rather than by key in the template, so a section can
-   carry a literal label when no i18n key exists for it yet. */
+/* Five entries, in the order a visitor needs them: the subject of the site
+   comes second, straight after home. Reports, readings and projects moved
+   under «الأبحاث» as a submenu — they are all research output, and seven
+   top-level items had already forced the row past the 1160px wrapper. Their
+   URLs are unchanged; only where they are listed moved.
+
+   Contact is the gold button in `.hd__end`, which is the sixth item visually.
+   Listing it here as well would put the same link in the bar twice. */
 const nav = [
   { label: t('nav.home'), to: '' },
-  { label: t('nav.about'), to: 'about' },
-  { label: t('nav.research'), to: 'research' },
-  { label: t('nav.reports'), to: 'reports' },
+  { label: t('nav.smes'), to: 'smes' },
+  {
+    label: t('nav.research'),
+    to: 'research',
+    children: [
+      { label: t('nav.reports'), to: 'reports' },
+      { label: t('nav.readings'), to: 'readings' },
+      { label: t('nav.projects'), to: 'projects' },
+    ],
+  },
   { label: t('nav.articles'), to: 'articles' },
-  /* "Readings" not "Critical readings": with seven items the English row no
-     longer fits the 1160px wrapper. The footer and the section H1 keep the
-     full name. */
-  { label: locale === 'ar' ? 'قراءات نقدية' : 'Readings', to: 'readings' },
-  { label: t('nav.projects'), to: 'projects' },
+  { label: t('nav.about'), to: 'about' },
 ] as const;
 
 const isActive = (to: string) => (to === '' ? current === '' : current === to || current.startsWith(to + '/'));
+
+/** A parent is marked current when one of its children is the page, otherwise
+ *  «الأبحاث» would look inactive while the reader is inside /reports/. */
+const isBranchActive = (item: (typeof nav)[number]) =>
+  isActive(item.to) || ('children' in item && item.children.some((c) => isActive(c.to)));
 
 // The switcher points at the translated page when one exists, otherwise the
 // other language's home page — it must never land on a 404 (brief §4).
@@ -55,11 +69,35 @@ const switchTitle = altPath === null ? t('articles.noTranslation') : LOCALE_NAME
 
     <nav class="nav-d" aria-label={t('nav.primary')}>
       {
-        nav.map((item) => (
-          <a href={rel(locale, item.to)} class:list={['nav-d__l', { 'is-active': isActive(item.to) }]} aria-current={isActive(item.to) ? 'page' : undefined}>
-            {item.label}
-          </a>
-        ))
+        nav.map((item) =>
+          'children' in item ? (
+            <div class="nav-d__grp">
+              <a
+                href={rel(locale, item.to)}
+                class:list={['nav-d__l', 'nav-d__l--grp', { 'is-active': isBranchActive(item) }]}
+                aria-current={isActive(item.to) ? 'page' : undefined}
+              >
+                {item.label}
+                <svg class="nav-d__caret" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9.5l6 6 6-6" />
+                </svg>
+              </a>
+              <ul class="nav-d__sub" aria-label={t('nav.more')}>
+                {item.children.map((c) => (
+                  <li>
+                    <a href={rel(locale, c.to)} class:list={['nav-d__s', { 'is-active': isActive(c.to) }]} aria-current={isActive(c.to) ? 'page' : undefined}>
+                      {c.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <a href={rel(locale, item.to)} class:list={['nav-d__l', { 'is-active': isActive(item.to) }]} aria-current={isActive(item.to) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ),
+        )
       }
     </nav>
 
@@ -82,10 +120,21 @@ const switchTitle = altPath === null ? t('articles.noTranslation') : LOCALE_NAME
   <div class="mnav" id="mobile-nav" hidden>
     <nav aria-label={t('nav.primary')}>
       {
+        /* The submenu is flattened into indented links rather than a second
+           disclosure. The drawer is already a disclosure, and nesting one
+           inside another buys nothing when there are three children. */
         nav.map((item) => (
-          <a href={rel(locale, item.to)} class:list={['mnav__l', { 'is-active': isActive(item.to) }]} aria-current={isActive(item.to) ? 'page' : undefined}>
-            {item.label}
-          </a>
+          <>
+            <a href={rel(locale, item.to)} class:list={['mnav__l', { 'is-active': isActive(item.to) }]} aria-current={isActive(item.to) ? 'page' : undefined}>
+              {item.label}
+            </a>
+            {'children' in item &&
+              item.children.map((c) => (
+                <a href={rel(locale, c.to)} class:list={['mnav__l', 'mnav__l--sub', { 'is-active': isActive(c.to) }]} aria-current={isActive(c.to) ? 'page' : undefined}>
+                  {c.label}
+                </a>
+              ))}
+          </>
         ))
       }
     </nav>
@@ -190,6 +239,80 @@ const switchTitle = altPath === null ? t('articles.noTranslation') : LOCALE_NAME
     border-radius: 2px;
   }
 
+  /* submenu under «الأبحاث» — no JavaScript.
+     The panel opens on hover for a pointer and on :focus-within for a
+     keyboard. :focus-within works because the trigger is the group's own
+     link, a SIBLING of the panel: focusing it reveals the panel, and the
+     next Tab then lands inside. */
+  .nav-d__grp {
+    position: relative;
+    display: flex;
+  }
+  .nav-d__l--grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .nav-d__caret {
+    width: 13px;
+    height: 13px;
+    opacity: 0.65;
+    flex: none;
+    transition: transform 0.16s ease;
+  }
+  .nav-d__sub {
+    position: absolute;
+    /* Flush against the link. A gap here, however small, is dead space the
+       pointer crosses with the group un-hovered, which closes the panel on
+       the way to it. */
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    min-width: 200px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--navy);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--r-sm);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+    /* `display: none` would drop these links out of the tab order, so tabbing
+       to «الأبحاث» could never reach them. Hidden but present instead. */
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+  .nav-d__grp:hover .nav-d__sub,
+  .nav-d__grp:focus-within .nav-d__sub {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .nav-d__grp:hover .nav-d__caret,
+  .nav-d__grp:focus-within .nav-d__caret {
+    transform: rotate(180deg);
+  }
+  .nav-d__s {
+    display: block;
+    color: #C9D3DC;
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    white-space: nowrap;
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-d__s:hover,
+  .nav-d__s:focus-visible {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .nav-d__s.is-active {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
   .hd__end {
     display: flex;
     align-items: center;
@@ -289,6 +412,21 @@ const switchTitle = altPath === null ? t('articles.noTranslation') : LOCALE_NAME
     color: var(--gold);
     font-weight: 600;
   }
+  /* Children of «الأبحاث», indented so the hierarchy is visible without a
+     second collapse to operate. */
+  .mnav__l--sub {
+    padding-inline-start: 24px;
+    font-size: 0.95rem;
+    color: #9FADBA;
+  }
+  .mnav__l--sub::before {
+    content: '';
+    width: 10px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.28);
+    margin-inline-end: 10px;
+    flex: none;
+  }
   .mnav__foot {
     display: flex;
     flex-direction: column;
@@ -302,9 +440,9 @@ const switchTitle = altPath === null ? t('articles.noTranslation') : LOCALE_NAME
     justify-content: center;
   }
 
-  /* Seven nav items now, one of them long ("التقارير الاقتصادية" /
-     "Economic Reports"), so the row needs more width than the six did before
-     the drawer takes over. Raised from 1080px. */
+  /* Five top-level items since reports, readings and projects moved into the
+     submenu, but one of them is «المنشآت الصغيرة والمتوسطة», which is wider
+     than the two items it replaced. Measured at this breakpoint, not guessed. */
   @media (max-width: 1240px) {
     .nav-d {
       display: none;

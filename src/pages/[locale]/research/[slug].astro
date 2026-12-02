@@ -6,6 +6,7 @@ import TOC from '../../../components/TOC.astro';
 import ArticleCard from '../../../components/ArticleCard.astro';
 import Icon from '../../../components/Icon.astro';
 import Newsletter from '../../../components/Newsletter.astro';
+import SMEFooter from '../../../components/SMEFooter.astro';
 import '../../../styles/prose.css';
 import '../../../styles/article.css';
 import { useT, rel, fmtDate, readingTime, readingLabel, SITE, type Locale } from '../../../i18n/ui';
@@ -170,6 +171,9 @@ const citation = {
               {d.tags.map((tag) => <span class="pill pill--muted">{tag}</span>)}
             </div>
           )}
+
+          {/* Renders only for a work in the SME list; otherwise nothing. */}
+          <SMEFooter locale={locale} entry={entry} />
 
           <p class="a-back">
             <a class="btn btn--outline" href={rel(locale, 'research')}>← {t('research.backToAll')}</a>

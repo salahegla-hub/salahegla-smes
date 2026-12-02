@@ -6,9 +6,12 @@ export interface Props {
 const { locale } = Astro.props;
 const t = useT(locale);
 const year = new Date().getFullYear();
-/* Labels resolved here (not by key in the template) so the readings section can
-   carry a literal label without touching ui.ts — same pattern as the header. */
+/* The footer lists every section flat, including the three the header folded
+   into a submenu, so nothing depends on finding that submenu. It leads with
+   the SME hub, which is the subject of the site. The readings label stays in
+   full here — the footer column has the width the nav row does not. */
 const nav = [
+  { label: t('nav.smes'), to: 'smes' },
   { label: t('nav.about'), to: 'about' },
   { label: t('nav.research'), to: 'research' },
   { label: t('nav.reports'), to: 'reports' },

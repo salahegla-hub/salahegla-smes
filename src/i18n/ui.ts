@@ -65,13 +65,16 @@ export const ui = {
   ar: {
     // --- navigation ---
     'nav.home': 'الرئيسية',
+    'nav.smes': 'المنشآت الصغيرة والمتوسطة',
     'nav.about': 'من أنا',
-    'nav.research': 'الأوراق البحثية',
+    'nav.research': 'الأبحاث',   // شريط التنقّل فقط؛ الاسم الكامل في research.h1
     'nav.articles': 'المقالات',
     'nav.reports': 'التقارير',   // شريط التنقّل فقط؛ الاسم الكامل في reports.h1
+    'nav.readings': 'قراءات نقدية',
     'nav.projects': 'المشاريع',
     'nav.contact': 'تواصل معي',
     'nav.cta': 'تواصل معي',
+    'nav.more': 'المزيد ضمن الأبحاث',
     'nav.menu': 'القائمة',
     'nav.openMenu': 'فتح القائمة',
     'nav.closeMenu': 'إغلاق القائمة',
@@ -81,26 +84,49 @@ export const ui = {
     'nav.primary': 'التنقّل الرئيسي',
 
     // --- home ---
-    'home.title': 'باحث اقتصادي في تمويل التنمية وتمويل المنشآت الصغيرة والمتوسطة',
+    'home.title': 'باحث في تمويل المنشآت الصغيرة والمتوسطة',
     'home.desc':
-      'باحث اقتصادي متخصّص في تمويل التنمية وتمويل المنشآت الصغيرة والمتوسطة. أوراق بحثية وتحليلات حول وصول التمويل والبنية المؤسسية للائتمان والسياسات الاقتصادية.',
-    'home.eyebrow': 'باحث اقتصادي · تمويل التنمية والمنشآت الصغيرة والمتوسطة · الدوحة',
-    'home.h1': 'أبحث في تمويل التنمية وتمويل المنشآت الصغيرة والمتوسطة',
+      'باحث في تمويل المنشآت الصغيرة والمتوسطة. عشر سنوات في تحليل الائتمان وإقراض المنشآت الصغيرة، وأبحاث من الدوحة في وصول المنشآت إلى التمويل والبنية المؤسسية للائتمان في قطر والخليج.',
+    'home.eyebrow': 'باحث اقتصادي · الدوحة',
+    'home.h1': 'باحث في تمويل المنشآت الصغيرة والمتوسطة',
     'home.sub':
-      'أوراق بحثية وتحليلات مبنية على البيانات حول وصول التمويل إلى المنشآت الصغيرة والمتوسطة، والبنية المؤسسية للائتمان، والسياسات الاقتصادية في السياقين الخليجي والفلسطيني.',
+      'عملتُ من 2015 إلى 2024 في تحليل الائتمان وإقراض المنشآت الصغيرة في شركة فاتن بغزة، وأدرتُ محفظة إقراض قيمتها 10 ملايين دولار، وأبحث اليوم من الدوحة في تمويل المنشآت في قطر والخليج.',
     'home.cta1': 'تواصل معي',
-    'home.cta2': 'استعرض الأوراق البحثية',
-    'home.expertise.eyebrow': 'مجالات التخصّص',
-    'home.expertise.h': 'أين أقدّم القيمة الأكبر',
+    'home.cta2': 'أعمالي في تمويل المنشآت',
+    /* Eyebrow names the field, heading names the four strands: two different
+       things, where «مجالات التخصّص» above «مجالات العمل» would say one twice. */
+    'home.expertise.eyebrow': 'تمويل المنشآت الصغيرة والمتوسطة',
+    'home.expertise.h': 'مجالات العمل',
     'home.articles.eyebrow': 'الأوراق البحثية',
     'home.articles.h': 'أحدث الأوراق',
     'home.articles.all': 'كل الأوراق البحثية',
     'home.projects.eyebrow': 'المشاريع',
     'home.projects.h': 'أطر عمل ونماذج تحليلية',
     'home.projects.all': 'كل المشاريع',
+    'home.smes.eyebrow': 'المنشآت الصغيرة والمتوسطة',
+    'home.smes.h': 'أحدث ما نُشر في تمويل المنشآت',
+    'home.smes.all': 'كل أعمالي في تمويل المنشآت',
+    'home.other.eyebrow': 'خارج تمويل المنشآت',
+    'home.other.h': 'أبحاث اقتصادية أخرى',
+    'home.other.lead':
+      'أعمال في اقتصاديات التنمية واقتصادات الخليج والطاقة والإدارة العامة، إلى جانب قراءات نقدية في أدبيات التنمية.',
     'home.credentials.eyebrow': 'مؤشّرات موثّقة',
     'home.credentials.h': 'خلفية مهنية موثّقة',
     'home.credentials.note': 'كل رقم هنا موثّق، ولا تُعرض أي أرقام تقديرية أو ترويجية.',
+
+    // --- SME hub ---
+    'smes.title': 'تمويل المنشآت الصغيرة والمتوسطة',
+    'smes.desc':
+      'أعمال بحثية وتقارير ومقالات في تمويل المنشآت الصغيرة والمتوسطة: وصولها إلى الائتمان، وتقييم جدارتها الائتمانية، وأثر برامج تمويلها في قطر والخليج والمنطقة العربية.',
+    'smes.h1': 'تمويل المنشآت الصغيرة والمتوسطة',
+    'smes.intro':
+      'تجمع هذه الصفحة أعمالي في تمويل المنشآت الصغيرة والمتوسطة، وتُسمّى في بلدان عربية أخرى المشروعات الصغيرة والمتوسطة، وفي قطر الشركات الصغيرة والمتوسطة. وتتناول هذه الأعمال وصول المنشآت إلى الائتمان، وتقييم جدارتها الائتمانية، وأثر برامج تمويلها في قطر والخليج والمنطقة العربية.',
+    'smes.group.research': 'أبحاث',
+    'smes.group.reports': 'تقارير',
+    'smes.group.articles': 'مقالات',
+    'smes.backTo': 'كل أعمال تمويل المنشآت',
+    'smes.related': 'من الأعمال نفسها',
+    'smes.partOf': 'ضمن أعمال تمويل المنشآت الصغيرة والمتوسطة',
 
     // --- about ---
     'about.title': 'من أنا: السيرة المهنية والخبرات والأبحاث',
@@ -239,13 +265,19 @@ export const ui = {
 
   en: {
     'nav.home': 'Home',
+    /* "SMEs" where the Arabic nav carries the term in full. Arabic has no
+       settled abbreviation for it, English does, and the full phrase would
+       push the row past the 1160px wrapper. The page H1 says it in full. */
+    'nav.smes': 'SMEs',
     'nav.about': 'About',
-    'nav.research': 'Research Papers',
+    'nav.research': 'Research',   // nav bar only; the full name lives in research.h1
     'nav.articles': 'Articles',
     'nav.reports': 'Reports',   // nav bar only; the full name lives in reports.h1
+    'nav.readings': 'Readings',
     'nav.projects': 'Projects',
     'nav.contact': 'Contact',
     'nav.cta': 'Get in touch',
+    'nav.more': 'More under Research',
     'nav.menu': 'Menu',
     'nav.openMenu': 'Open menu',
     'nav.closeMenu': 'Close menu',
@@ -254,26 +286,53 @@ export const ui = {
     'nav.switchTo': 'العربية',
     'nav.primary': 'Primary navigation',
 
-    'home.title': 'Economic Researcher — Development Finance and SME Finance',
+    'home.title': 'A researcher in small and medium enterprise finance',
     'home.desc':
-      'Economic researcher specialising in development finance and SME finance. Research papers and analysis on access to finance, the institutional infrastructure of credit, and economic policy.',
-    'home.eyebrow': 'Economic researcher · Development finance & SMEs · Doha',
-    'home.h1': 'Research on development finance and SME finance',
+      'A researcher in small and medium enterprise finance. A decade in credit analysis and small-enterprise lending, and research from Doha on how these firms reach credit and on the institutional infrastructure of credit in Qatar and the Gulf.',
+    'home.eyebrow': 'Economic researcher · Doha',
+    'home.h1': 'A researcher in small and medium enterprise finance',
     'home.sub':
-      'Evidence-based research and analysis on how finance reaches small and medium-sized firms, the institutional infrastructure of credit, and economic policy in the Gulf and Palestinian contexts.',
+      'From 2015 to 2024 I worked in credit analysis and small-enterprise lending at FATEN in Gaza, where I managed a US$10 million lending portfolio. I now research enterprise finance in Qatar and the Gulf, from Doha.',
     'home.cta1': 'Get in touch',
-    'home.cta2': 'Explore the research',
-    'home.expertise.eyebrow': 'Areas of focus',
-    'home.expertise.h': 'Where I add the most value',
+    'home.cta2': 'My work on SME finance',
+    /* Eyebrow names the field, heading names the four strands: two different
+       things, where "Areas of focus" above "Areas of work" would say one twice. */
+    'home.expertise.eyebrow': 'Small and medium enterprise finance',
+    'home.expertise.h': 'Areas of work',
     'home.articles.eyebrow': 'Research papers',
     'home.articles.h': 'Latest papers',
     'home.articles.all': 'All research papers',
     'home.projects.eyebrow': 'Projects',
     'home.projects.h': 'Analytical frameworks and models',
     'home.projects.all': 'All projects',
+    'home.smes.eyebrow': 'Small and medium enterprises',
+    'home.smes.h': 'Latest work on SME finance',
+    'home.smes.all': 'All my work on SME finance',
+    'home.other.eyebrow': 'Beyond SME finance',
+    'home.other.h': 'Other economic research',
+    'home.other.lead':
+      'Work on development economics, Gulf economies, energy and public administration, alongside critical readings in the development literature.',
     'home.credentials.eyebrow': 'Verified indicators',
     'home.credentials.h': 'A documented professional background',
     'home.credentials.note': 'Every figure here is documented; no estimated or promotional numbers are shown.',
+
+    // --- SME hub ---
+    'smes.title': 'Small and medium enterprise finance',
+    'smes.desc':
+      'Research, reports and articles on the financing of small and medium enterprises: how they reach credit, how their creditworthiness is assessed, and what the programmes that finance them achieve in Qatar, the Gulf and the Arab region.',
+    'smes.h1': 'Small and medium enterprise finance',
+    /* Not a literal rendering of the Arabic. The Arabic intro lists the three
+       Arabic names for these firms because a reader searches with whichever
+       one their country uses; the English equivalent of that service is to
+       name the English variants, not to repeat the Arabic ones. */
+    'smes.intro':
+      'This page gathers my work on the financing of small and medium enterprises, also written small and medium-sized enterprises and abbreviated SMEs. It covers how these firms reach credit, how their creditworthiness is assessed from the lender’s side, and what the programmes that finance them achieve in Qatar, the Gulf and the wider Arab region.',
+    'smes.group.research': 'Research',
+    'smes.group.reports': 'Reports',
+    'smes.group.articles': 'Articles',
+    'smes.backTo': 'All SME finance work',
+    'smes.related': 'From the same body of work',
+    'smes.partOf': 'Part of the work on small and medium enterprise finance',
 
     'about.title': 'About — Professional background, experience and research',
     'about.desc': 'Professional biography, work experience, academic qualifications, research output and working method.',

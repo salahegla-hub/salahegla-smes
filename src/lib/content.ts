@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Locale } from '../i18n/ui';
 import { sectionOf, type Section } from '../content.config';
+import { assertSMESlugs, isSME } from '../data/smes.mjs';
 
 type Article = CollectionEntry<'articles'>;
 type Project = CollectionEntry<'projects'>;
@@ -27,6 +28,47 @@ export async function getArticles(locale: Locale, { includeComingSoon = true, se
 /** Only entries that render their own page (coming-soon items have no page). */
 export async function getRenderableArticles(locale?: Locale) {
   return getCollection('articles', ({ data }) => isLive(data.status) && (!locale || data.locale === locale));
+}
+
+/* ---------------- The SME body of work ----------------
+   The site's subject. Every caller sorts newest first, and the hub regroups
+   by section afterwards, so the ordering is settled in one place here. */
+
+const byDateDesc = (a: Article, b: Article) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf();
+
+/** The SME works published in this language, newest first.
+ *
+ *  Six of the eighteen exist only in Arabic, so the English hub is genuinely
+ *  shorter rather than carrying links that 404. The slug list is checked
+ *  against the Arabic set, which is the complete one; checking it against the
+ *  English set would fail the build for every work not yet translated. */
+export async function getSMEWorks(locale: Locale): Promise<Article[]> {
+  const live = await getCollection('articles', ({ data }) => isLive(data.status) && isSME(data.slug));
+  assertSMESlugs(live.filter((e) => e.data.locale === 'ar').map((e) => e.data.slug));
+  return live.filter((e) => e.data.locale === locale).sort(byDateDesc);
+}
+
+/** Everything published in this language that is NOT an SME work, newest
+ *  first. Drives «أبحاث اقتصادية أخرى» — the separation is the point of the
+ *  restructure, so it is derived from the same list rather than hand-kept. */
+export async function getNonSMEWorks(locale: Locale): Promise<Article[]> {
+  const all = await getCollection(
+    'articles',
+    ({ data }) => data.locale === locale && isPublic(data.status) && !isSME(data.slug),
+  );
+  return all.sort(byDateDesc);
+}
+
+/** Two SME works to read next from an SME page.
+ *
+ *  Same category first, because that is the closest thing the content model
+ *  has to "on the same question"; newest first within each tier. Deterministic,
+ *  so the pair on a page only changes when the body of work does. */
+export async function getRelatedSMEWorks(entry: Article, limit = 2): Promise<Article[]> {
+  const siblings = (await getSMEWorks(entry.data.locale as Locale)).filter((e) => e.data.slug !== entry.data.slug);
+  const sameCategory = siblings.filter((e) => e.data.category === entry.data.category);
+  const rest = siblings.filter((e) => e.data.category !== entry.data.category);
+  return [...sameCategory, ...rest].slice(0, limit);
 }
 
 export async function getArticleByKey(translationKey: string, locale: Locale) {

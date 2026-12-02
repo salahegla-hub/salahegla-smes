@@ -1,0 +1,178 @@
+---
+/* The SME hub: the one page that shows this body of work whole.
+ *
+ * Which works belong here is decided in src/data/smes.mjs, and how they are
+ * grouped is decided by each entry's own contentType, so a work re-typed from
+ * an article to a report moves group here without this file changing.
+ *
+ * Six of the eighteen works exist in Arabic only, which is why a group can be
+ * empty on /en/. An empty group is dropped rather than printed with a heading
+ * over nothing. */
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import Icon from '../../../components/Icon.astro';
+import { useT, rel, LOCALES, SITE, type Locale } from '../../../i18n/ui';
+import { sectionOf } from '../../../content.config';
+import { getSMEWorks, type Article } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const t = useT(locale);
+
+const works = await getSMEWorks(locale);
+
+/* Reports in a batch often share a publish month, so a date sort orders them
+   arbitrarily. Newest issue first, same rule as the reports index. */
+const byIssue = (a: Article, b: Article) => {
+  const ai = a.data.issue;
+  const bi = b.data.issue;
+  if (ai != null && bi != null) return bi - ai;
+  if (ai != null || bi != null) return ai != null ? -1 : 1;
+  return b.data.publishDate.valueOf() - a.data.publishDate.valueOf();
+};
+
+const inSection = (s: string) => works.filter((w) => sectionOf(w.data.contentType) === s);
+
+/* Research first, then reports, then articles: heaviest work at the top. */
+const groups = [
+  { key: 'research', label: t('smes.group.research'), href: rel(locale, 'research'), items: inSection('research') },
+  { key: 'reports', label: t('smes.group.reports'), href: rel(locale, 'reports'), items: inSection('reports').sort(byIssue) },
+  { key: 'articles', label: t('smes.group.articles'), href: rel(locale, 'articles'), items: inSection('articles') },
+].filter((g) => g.items.length > 0);
+
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    name: t('smes.h1'),
+    description: t('smes.desc'),
+    inLanguage: locale,
+    url: new URL(rel(locale, 'smes'), SITE.url).href,
+    about: {
+      '@type': 'Thing',
+      name: locale === 'ar' ? 'تمويل المنشآت الصغيرة والمتوسطة' : 'Small and medium enterprise finance',
+    },
+    isPartOf: { '@id': `${SITE.url}/#website` },
+    author: { '@id': `${SITE.url}/#person` },
+    hasPart: works.map((w) => ({
+      '@type': 'CreativeWork',
+      name: w.data.title,
+      url: new URL(rel(locale, `${sectionOf(w.data.contentType)}/${w.data.slug}`), SITE.url).href,
+      datePublished: w.data.publishDate.toISOString(),
+    })),
+  },
+];
+---
+
+<Base locale={locale} title={`${t('smes.title')} · ${locale === 'ar' ? SITE.nameAr : SITE.nameEn}`} description={t('smes.desc')} path="smes" schema={schema}>
+  <div class="wrap"><Breadcrumbs locale={locale} items={[{ label: t('nav.smes') }]} /></div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="shead">
+        <span class="shead__eyebrow">{t('nav.smes')}</span>
+        <h1>{t('smes.h1')}</h1>
+        <p class="sme-intro">{t('smes.intro')}</p>
+      </div>
+
+      <p class="sme-count">
+        {
+          locale === 'ar'
+            ? `${works.length} عملًا منشورًا في ${groups.length === 1 ? 'مجموعة واحدة' : `${groups.length} مجموعات`}`
+            : `${works.length} published works in ${groups.length} ${groups.length === 1 ? 'group' : 'groups'}`
+        }
+      </p>
+
+      {
+        groups.map((g) => (
+          <section class="sme-grp">
+            <div class="sme-grp__h">
+              <h2 id={`g-${g.key}`}>{g.label}</h2>
+              <span class="sme-grp__n">{g.items.length}</span>
+              <a class="sme-grp__all" href={g.href}>
+                {locale === 'ar' ? 'القسم كاملًا' : 'The full section'}
+                <Icon name="arrow-right" />
+              </a>
+            </div>
+            <div class="grid grid-3">
+              {g.items.map((a) => (
+                <ArticleCard locale={locale} entry={a} />
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sme-intro {
+    max-width: 78ch;
+  }
+  .sme-count {
+    color: var(--text-3);
+    font-size: 0.9rem;
+    margin-block-end: 26px;
+  }
+  .sme-grp {
+    margin-block-end: clamp(34px, 5vw, 52px);
+  }
+  .sme-grp:last-child {
+    margin-block-end: 0;
+  }
+  .sme-grp__h {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-block-end: 12px;
+    margin-block-end: 20px;
+    border-block-end: 1px solid var(--line);
+  }
+  .sme-grp__h h2 {
+    margin: 0;
+    font-size: clamp(1.15rem, 0.6vw + 1rem, 1.45rem);
+  }
+  /* The count sits with the heading rather than under it: it answers "how
+     many" at a glance without taking a line of its own. */
+  .sme-grp__n {
+    background: var(--gold-tint);
+    color: var(--gold-dark);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .sme-grp__all {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--teal);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .sme-grp__all:hover {
+    text-decoration: underline;
+  }
+  .sme-grp__all :global(svg) {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+  }
+  [dir='rtl'] .sme-grp__all :global(svg) {
+    transform: scaleX(-1);
+  }
+  @media (max-width: 560px) {
+    .sme-grp__all {
+      /* Dropped on a phone: the group heading and its count are what matter,
+         and the section links are all in the footer. */
+      display: none;
+    }
+  }
+</style>

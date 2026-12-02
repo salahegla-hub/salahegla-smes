@@ -147,26 +147,53 @@ export const CERTS: { title: Bi; org: Bi; date: Bi }[] = [
 
 export const TOOLS = ['STATA', 'SPSS', 'Python', 'Power BI', 'Excel', 'GIS'];
 
+/* The four strands of «مجالات العمل» on the home page. These describe the
+   questions the work addresses, not an offer to do the work for a client:
+   there is no call to action on these cards and none belongs there. */
 export const EXPERTISE: { icon: string; title: Bi; text: Bi }[] = [
   {
-    icon: 'feasibility',
-    title: { ar: 'دراسات الجدوى وتقييم الاستثمار', en: 'Feasibility & investment appraisal' },
-    text: { ar: 'تقدير الطلب والتكاليف والتدفّقات ونقطة التعادل للوصول إلى قرار استثماري مسنود.', en: 'Estimating demand, costs, cash flows and break-even to reach a supported investment decision.' },
-  },
-  {
     icon: 'credit',
-    title: { ar: 'التمويل والتحليل الائتماني', en: 'Finance & credit analysis' },
-    text: { ar: 'أكثر من عشر سنوات في إقراض المنشآت الصغيرة وتقييم الجدارة الائتمانية من جانب المُقرِض.', en: 'Over a decade in SME lending and creditworthiness assessment, from the lender’s side.' },
+    title: {
+      ar: 'الوصول إلى التمويل والجدارة الائتمانية',
+      en: 'Access to finance and creditworthiness',
+    },
+    text: {
+      ar: 'العوامل التي تحدد حصول المنشآت الصغيرة والمتوسطة على الائتمان، وتقييم جدارتها الائتمانية من جانب المقرض.',
+      en: 'What determines whether a small or medium enterprise obtains credit, and how its creditworthiness is assessed from the lender’s side.',
+    },
   },
   {
-    icon: 'research',
-    title: { ar: 'البحث الاقتصادي والقياسي', en: 'Economic & econometric research' },
-    text: { ar: 'بحث محكَّم وتحليل اقتصادي منشوران لدى المركز العربي، و14 ورقة عمل، وتحليل قياسي بـSTATA وتدريب طلبة الدراسات العليا عليه.', en: 'A peer-reviewed publication and a published economic analysis with the Arab Center, 14 working papers, econometric analysis in STATA and teaching it at postgraduate level.' },
+    icon: 'data',
+    title: {
+      ar: 'البنية المؤسسية للائتمان',
+      en: 'The institutional infrastructure of credit',
+    },
+    text: {
+      ar: 'تبادل المعلومات الائتمانية، والبنية التحتية لتمويل المنشآت، وحصة المنشآت من الائتمان المصرفي في قطر والخليج.',
+      en: 'Credit information sharing, the infrastructure behind enterprise finance, and the SME share of bank credit in Qatar and the Gulf.',
+    },
+  },
+  {
+    icon: 'feasibility',
+    title: {
+      ar: 'دراسات الجدوى وتقييم الاستثمار',
+      en: 'Feasibility studies and investment appraisal',
+    },
+    text: {
+      ar: 'تقدير الطلب والتكاليف والتدفقات النقدية ونقطة التعادل للمشروعات الجديدة والقائمة.',
+      en: 'Estimating demand, costs, cash flows and the break-even point for new and existing projects.',
+    },
   },
   {
     icon: 'monitoring',
-    title: { ar: 'مؤشرات الأداء وتقييم الأثر', en: 'Performance indicators & evaluation' },
-    text: { ar: 'تصميم مؤشرات الأداء الرئيسية وأنظمة المتابعة، بشهادة معتمدة من The KPI Institute.', en: 'Designing KPIs and monitoring systems, with certification from The KPI Institute.' },
+    title: {
+      ar: 'القياس الكمي وتقييم الأثر',
+      en: 'Quantitative measurement and impact evaluation',
+    },
+    text: {
+      ar: 'أبحاث قياسية باستخدام Stata، وتصميم مؤشرات الأداء، وقياس أثر برامج تمويل المنشآت.',
+      en: 'Econometric research in Stata, designing performance indicators, and measuring the impact of enterprise finance programmes.',
+    },
   },
 ];
 

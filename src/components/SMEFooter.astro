@@ -1,0 +1,166 @@
+---
+/* Shown at the foot of every SME work: where this piece sits, and two more
+ * from the same body of work.
+ *
+ * One component rather than the same markup in three slug templates. It
+ * renders nothing at all for a work outside the SME list, so each template can
+ * drop it in unconditionally and never test for membership itself.
+ *
+ * The two related works come from getRelatedSMEWorks: same category first,
+ * newest within that, so the pair is deterministic and only moves when the
+ * body of work does. On the English side, where six of the eighteen works are
+ * untranslated, a page can legitimately find fewer than two siblings — the
+ * list simply shows what exists instead of padding with non-SME work.
+ */
+import Icon from '../components/Icon.astro';
+import { useT, rel, fmtDate, type Locale } from '../i18n/ui';
+import { sectionOf, TYPE_LABELS } from '../content.config';
+import { getRelatedSMEWorks, type Article } from '../lib/content';
+import { isSME } from '../data/smes.mjs';
+
+export interface Props {
+  locale: Locale;
+  entry: Article;
+}
+const { locale, entry } = Astro.props;
+const t = useT(locale);
+
+const show = isSME(entry.data.slug);
+const related = show ? await getRelatedSMEWorks(entry) : [];
+---
+
+{
+  show && (
+    <aside class="smef" aria-labelledby="smef-h">
+      <p class="smef__kicker">
+        <Icon name="credit" />
+        <a href={rel(locale, 'smes')} id="smef-h">
+          {t('smes.partOf')}
+        </a>
+      </p>
+
+      {related.length > 0 && (
+        <>
+          <h2 class="smef__h">{t('smes.related')}</h2>
+          <ul class="smef__list">
+            {related.map((r) => (
+              <li>
+                <a href={rel(locale, `${sectionOf(r.data.contentType)}/${r.data.slug}`)}>
+                  <span class="smef__type">{TYPE_LABELS[r.data.contentType][locale]}</span>
+                  <span class="smef__t">{r.data.title}</span>
+                  <span class="smef__d">{r.data.displayDate ?? fmtDate(r.data.publishDate, locale)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <p class="smef__back">
+        <a href={rel(locale, 'smes')}>
+          {t('smes.backTo')}
+          <Icon name="arrow-right" />
+        </a>
+      </p>
+    </aside>
+  )
+}
+
+<style>
+  .smef {
+    margin-block-start: 44px;
+    padding: clamp(20px, 2.8vw, 28px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-inline-start: 3px solid var(--teal);
+    border-radius: var(--r);
+  }
+  .smef__kicker {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    font-size: 0.92rem;
+  }
+  .smef__kicker :global(svg) {
+    width: 18px;
+    height: 18px;
+    stroke: var(--teal);
+    flex: none;
+  }
+  .smef__kicker a {
+    color: var(--teal);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .smef__kicker a:hover {
+    text-decoration: underline;
+  }
+  .smef__h {
+    font-size: 1rem;
+    margin: 20px 0 12px;
+  }
+  .smef__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .smef__list a {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.16s ease;
+  }
+  .smef__list a:hover,
+  .smef__list a:focus-visible {
+    border-color: var(--teal);
+  }
+  .smef__type {
+    color: var(--teal);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .smef__t {
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .smef__d {
+    color: var(--text-3);
+    font-size: 0.82rem;
+  }
+  .smef__back {
+    margin: 18px 0 0;
+  }
+  .smef__back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--teal);
+    font-weight: 600;
+    font-size: 0.93rem;
+    text-decoration: none;
+  }
+  .smef__back a:hover {
+    text-decoration: underline;
+  }
+  .smef__back :global(svg) {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+  }
+  [dir='rtl'] .smef__back :global(svg) {
+    transform: scaleX(-1);
+  }
+  @media (min-width: 720px) {
+    .smef__list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
