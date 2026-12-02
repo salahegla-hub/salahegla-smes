@@ -70,6 +70,7 @@ export const ui = {
     'nav.research': 'الأبحاث',   // شريط التنقّل فقط؛ الاسم الكامل في research.h1
     'nav.articles': 'المقالات',
     'nav.reports': 'التقارير',   // شريط التنقّل فقط؛ الاسم الكامل في reports.h1
+    'nav.published': 'منشورة ومحكَّمة',
     'nav.readings': 'قراءات نقدية',
     'nav.projects': 'المشاريع',
     'nav.contact': 'تواصل معي',
@@ -127,6 +128,22 @@ export const ui = {
     'smes.backTo': 'كل أعمال تمويل المنشآت',
     'smes.related': 'من الأعمال نفسها',
     'smes.partOf': 'ضمن أعمال تمويل المنشآت الصغيرة والمتوسطة',
+
+    // --- published & refereed ---
+    'published.title': 'الأوراق المنشورة والمحكَّمة',
+    'published.desc':
+      'الأعمال التي صدرت خارج هذا الموقع: بحث محكَّم في مجلة عُمران، وتحليلات اقتصادية صادرة عن وحدة الدراسات الاقتصادية في المركز العربي للأبحاث ودراسة السياسات.',
+    'published.h1': 'الأوراق المنشورة والمحكَّمة',
+    'published.intro':
+      'ما صدر من هذه الأعمال خارج الموقع: في مجلة محكَّمة، أو عن مؤسسة بحثية. لكل عمل هنا صفحة على الموقع بملخّصه وبيانات نشره، ورابط إلى نصّه في موضعه الأصلي حيث يكون متاحًا.',
+    'published.refereed': 'محكَّم',
+    'published.venue': 'جهة النشر',
+    'published.all': 'سجلّ النشر كاملًا',
+    'published.readHere': 'الصفحة على الموقع',
+    'published.readSource': 'النص في موضعه الأصلي',
+    'published.empty': 'لا توجد أعمال منشورة بهذه اللغة بعد.',
+    'published.note':
+      'الأعمال غير المنشورة خارجيًّا، وهي أوراق العمل والتقارير والمقالات، معروضة في أقسامها على الموقع.',
 
     // --- about ---
     'about.title': 'من أنا: السيرة المهنية والخبرات والأبحاث',
@@ -273,6 +290,7 @@ export const ui = {
     'nav.research': 'Research',   // nav bar only; the full name lives in research.h1
     'nav.articles': 'Articles',
     'nav.reports': 'Reports',   // nav bar only; the full name lives in reports.h1
+    'nav.published': 'Published & refereed',
     'nav.readings': 'Readings',
     'nav.projects': 'Projects',
     'nav.contact': 'Contact',
@@ -333,6 +351,22 @@ export const ui = {
     'smes.backTo': 'All SME finance work',
     'smes.related': 'From the same body of work',
     'smes.partOf': 'Part of the work on small and medium enterprise finance',
+
+    // --- published & refereed ---
+    'published.title': 'Published and refereed work',
+    'published.desc':
+      'The work that appeared outside this site: a peer-reviewed paper in Omran Journal, and economic analyses issued by the Economic Studies Unit at the Arab Center for Research and Policy Studies.',
+    'published.h1': 'Published and refereed work',
+    'published.intro':
+      'The part of this record that appeared elsewhere: in a refereed journal, or under a research institution. Each one has a page here with its abstract and publication details, and a link to the full text where it sits.',
+    'published.refereed': 'Peer-reviewed',
+    'published.venue': 'Published in',
+    'published.all': 'The full publication record',
+    'published.readHere': 'The page on this site',
+    'published.readSource': 'The text at its source',
+    'published.empty': 'Nothing published in this language yet.',
+    'published.note':
+      'Work not published elsewhere, meaning the working papers, reports and articles, is listed in its own sections on this site.',
 
     'about.title': 'About — Professional background, experience and research',
     'about.desc': 'Professional biography, work experience, academic qualifications, research output and working method.',

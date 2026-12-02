@@ -1,0 +1,227 @@
+---
+/* The publication record: work that appeared somewhere other than this site.
+ *
+ * Driven by `publishedIn` on the content entries, not by the hand-written
+ * PUBLISHED array on the About page. That array is a CV-style summary of the
+ * same three works, and two lists of one fact drift apart; this one cannot,
+ * because it reads the works themselves.
+ *
+ * Refereed work sorts first, then by date. Each row links both ways: to the
+ * page here that carries the abstract and the citation metadata, and out to
+ * the publisher's own text where there is a link for it.
+ */
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Icon from '../../../components/Icon.astro';
+import { useT, rel, fmtDate, LOCALES, SITE, type Locale } from '../../../i18n/ui';
+import { sectionOf, TYPE_LABELS } from '../../../content.config';
+import { getPublishedWorks } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const t = useT(locale);
+
+const works = await getPublishedWorks(locale);
+const refereed = works.filter((w) => w.data.peerReviewed).length;
+
+/* The outward link: a DOI, or the institution's own page. `publisherUrl` and
+   not `externalUrl`, which would send every card off-site and past the local
+   abstract and citation tags. */
+const sourceUrl = (w: (typeof works)[number]) => w.data.publisherUrl ?? w.data.externalUrl ?? null;
+
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    name: t('published.h1'),
+    description: t('published.desc'),
+    inLanguage: locale,
+    url: new URL(rel(locale, 'published'), SITE.url).href,
+    isPartOf: { '@id': `${SITE.url}/#website` },
+    author: { '@id': `${SITE.url}/#person` },
+    hasPart: works.map((w) => ({
+      '@type': w.data.peerReviewed ? 'ScholarlyArticle' : 'Article',
+      name: w.data.title,
+      url: new URL(rel(locale, `${sectionOf(w.data.contentType)}/${w.data.slug}`), SITE.url).href,
+      datePublished: w.data.publishDate.toISOString(),
+      ...(w.data.citationJournal ? { isPartOf: { '@type': 'Periodical', name: w.data.citationJournal } } : {}),
+      ...(w.data.citationPublisher ? { publisher: { '@type': 'Organization', name: w.data.citationPublisher } } : {}),
+    })),
+  },
+];
+---
+
+<Base
+  locale={locale}
+  title={`${t('published.title')} · ${locale === 'ar' ? SITE.nameAr : SITE.nameEn}`}
+  description={t('published.desc')}
+  path="published"
+  schema={schema}
+>
+  <div class="wrap"><Breadcrumbs locale={locale} items={[{ label: t('nav.published') }]} /></div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="shead">
+        <span class="shead__eyebrow">{t('nav.published')}</span>
+        <h1>{t('published.h1')}</h1>
+        <p class="pub-intro">{t('published.intro')}</p>
+      </div>
+
+      {
+        works.length > 0 ? (
+          <>
+            <p class="pub-count">
+              {
+                locale === 'ar'
+                  ? `${works.length} ${works.length === 2 ? 'عملان منشوران' : 'أعمال منشورة'}${refereed ? `، منها ${refereed === 1 ? 'واحد محكَّم' : `${refereed} محكَّمة`}` : ''}`
+                  : `${works.length} published ${works.length === 1 ? 'work' : 'works'}${refereed ? `, ${refereed} peer-reviewed` : ''}`
+              }
+            </p>
+
+            <ol class="pub-list">
+              {works.map((w) => (
+                <li class="pub">
+                  <div class="pub__tags">
+                    <span class="pill pill--navy">{TYPE_LABELS[w.data.contentType][locale]}</span>
+                    {w.data.peerReviewed && <span class="pill pill--gold">{t('published.refereed')}</span>}
+                  </div>
+
+                  <h2 class="pub__t">
+                    <a href={rel(locale, `${sectionOf(w.data.contentType)}/${w.data.slug}`)}>{w.data.title}</a>
+                  </h2>
+
+                  <p class="pub__where">
+                    <span class="pub__k">{t('published.venue')}:</span> {w.data.publishedIn}
+                  </p>
+                  <p class="pub__x">{w.data.excerpt}</p>
+
+                  <p class="pub__links">
+                    <a class="pub__a" href={rel(locale, `${sectionOf(w.data.contentType)}/${w.data.slug}`)}>
+                      {t('published.readHere')}
+                      <Icon name="arrow-right" />
+                    </a>
+                    {sourceUrl(w) && (
+                      <a class="pub__a pub__a--out" href={sourceUrl(w)} target="_blank" rel="noopener noreferrer">
+                        {t('published.readSource')}
+                        <Icon name="link" />
+                      </a>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ol>
+
+            <p class="pub-note">{t('published.note')}</p>
+          </>
+        ) : (
+          <p class="pub-note">{t('published.empty')}</p>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pub-intro {
+    max-width: 78ch;
+  }
+  .pub-count {
+    color: var(--text-3);
+    font-size: 0.9rem;
+    margin-block-end: 26px;
+  }
+  .pub-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 18px;
+  }
+  /* A numbered record rather than a card grid: this is a short, ordered list
+     that a reader scans top to bottom, not a gallery to browse. */
+  .pub {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-inline-start: 3px solid var(--gold);
+    border-radius: var(--r);
+    padding: clamp(20px, 2.8vw, 30px);
+  }
+  .pub__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-end: 12px;
+  }
+  .pub__t {
+    margin: 0;
+    font-size: clamp(1.1rem, 0.7vw + 0.95rem, 1.4rem);
+    line-height: 1.5;
+    max-width: 52ch;
+  }
+  .pub__t a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pub__t a:hover,
+  .pub__t a:focus-visible {
+    color: var(--teal);
+    text-decoration: underline;
+  }
+  .pub__where {
+    margin: 12px 0 0;
+    font-size: 0.92rem;
+    color: var(--text-2);
+    max-width: 70ch;
+  }
+  .pub__k {
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .pub__x {
+    margin: 12px 0 0;
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--text-3);
+    max-width: 76ch;
+  }
+  .pub__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 18px 0 0;
+  }
+  .pub__a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--teal);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+  .pub__a:hover {
+    text-decoration: underline;
+  }
+  .pub__a :global(svg) {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+  }
+  [dir='rtl'] .pub__a :global(svg) {
+    transform: scaleX(-1);
+  }
+  /* The link icon is not directional, so the RTL flip above must not reach it. */
+  [dir='rtl'] .pub__a--out :global(svg) {
+    transform: none;
+  }
+  .pub-note {
+    color: var(--text-3);
+    font-size: 0.88rem;
+    line-height: 1.85;
+    margin-block-start: 26px;
+    max-width: 76ch;
+  }
+</style>

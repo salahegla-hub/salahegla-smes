@@ -132,8 +132,17 @@ const articles = defineCollection({
     coverImageAlt: z.string().optional(),
     featured: z.boolean().default(false),
     pdfUrl: z.string().optional(),
-    /** External link when the full text lives elsewhere (e.g. a journal). */
+    /** External link when the full text lives elsewhere (e.g. a journal).
+     *  Setting this REDIRECTS the card: ArticleCard sends the reader straight
+     *  out instead of to the page here. Use it only when there is no local
+     *  page worth reading. */
     externalUrl: z.string().url().optional(),
+    /** The publisher's own copy of a work that also has a full page here: a
+     *  DOI, or the institution's page for it. Deliberately NOT `externalUrl`,
+     *  which would make every card bypass the local page and with it the
+     *  abstract and the citation metadata that Scholar reads. This one is
+     *  only ever an extra link offered alongside. */
+    publisherUrl: z.string().url().optional(),
     /** For critical readings only: the work being read, and where to find it.
      *  Kept separate from `externalUrl` so a reading never looks as though the
      *  source paper were the author's own published work. */

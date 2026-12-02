@@ -10,6 +10,7 @@ contentType: "research-paper"
 status: "published"
 peerReviewed: true
 publishedIn: "Omran Journal — Issue 53, Vol. 14, Summer 2025, pp. 123–147"
+publisherUrl: "https://doi.org/10.31430/DDMU4071"
 citationJournal: "Omran"
 citationVolume: "14"
 citationIssue: "53"

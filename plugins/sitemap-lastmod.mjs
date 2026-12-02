@@ -100,6 +100,8 @@ export function buildLastmod() {
   const newestFor = new Map();
   /** locale -> newest date among the SME works, which is what /smes/ lists */
   const newestSME = new Map();
+  /** locale -> newest date among work published elsewhere, for /published/ */
+  const newestPublished = new Map();
 
   const note = (route, when) => {
     byPath.set(route, newer(byPath.get(route), when));
@@ -122,6 +124,9 @@ export function buildLastmod() {
     // The SME hub cuts across the sections, so it needs its own tally: it
     // changes when an SME work is published, not when any work is.
     if (isSME(d.slug)) newestSME.set(locale, newer(newestSME.get(locale), when));
+    // Same reasoning for the publication record: it changes when something is
+    // published elsewhere, which is what `publishedIn` marks.
+    if (d.publishedIn) newestPublished.set(locale, newer(newestPublished.get(locale), when));
   });
 
   collect('src/content/projects', (locale, d, file) => {
@@ -135,6 +140,7 @@ export function buildLastmod() {
   for (const [route, when] of newestIn) note(route, when);
   for (const [locale, when] of newestFor) note(`/${locale}`, when);
   for (const [locale, when] of newestSME) note(`/${locale}/smes`, when);
+  for (const [locale, when] of newestPublished) note(`/${locale}/published`, when);
 
   /* Pages written by hand rather than generated from content. */
   for (const locale of newestFor.keys()) {

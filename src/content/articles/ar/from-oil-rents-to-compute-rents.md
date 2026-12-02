@@ -11,6 +11,7 @@ status: "published"
 peerReviewed: false
 featured: true
 publishedIn: "المركز العربي للأبحاث ودراسة السياسات، سلسلة «تحليلات اقتصادية»"
+publisherUrl: "https://www.dohainstitute.org/ar/economic-studies/Pages/from-oil-rents-to-compute-rents-limits-of-digital-sovereignty-in-the-gulf.aspx"
 author: "صلاح الدين مازن العجلة"
 citationPublisher: "المركز العربي للأبحاث ودراسة السياسات"
 publishDate: 2026-11-29

@@ -11,6 +11,7 @@ status: "published"
 peerReviewed: false
 featured: true
 publishedIn: "المركز العربي للأبحاث ودراسة السياسات، سلسلة «تحليلات اقتصادية»"
+publisherUrl: "https://www.dohainstitute.org/ar/economic-studies/Pages/gulf-chokehold-insurance-and-security-following-the-strait-of-hormuz-shock.aspx"
 author: "صلاح الدين مازن العجلة"
 citationPublisher: "المركز العربي للأبحاث ودراسة السياسات"
 publishDate: 2026-08-11

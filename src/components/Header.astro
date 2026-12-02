@@ -27,6 +27,12 @@ const nav = [
     label: t('nav.research'),
     to: 'research',
     children: [
+      /* Published and refereed work leads the submenu: it is the part of the
+         record that carried outside review, so it outranks the rest of it.
+         It sits here and not in the top row because that row is already at
+         the 1160px wrapper cap with five items — measured, not assumed — and
+         a sixth would overflow rather than wrap. */
+      { label: t('nav.published'), to: 'published' },
       { label: t('nav.reports'), to: 'reports' },
       { label: t('nav.readings'), to: 'readings' },
       { label: t('nav.projects'), to: 'projects' },

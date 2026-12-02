@@ -36,6 +36,30 @@ export async function getRenderableArticles(locale?: Locale) {
 
 const byDateDesc = (a: Article, b: Article) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf();
 
+/* ---------------- Work published elsewhere ----------------
+   The part of the record that carries weight outside this site: a journal
+   that refereed it, or an institution that issued it. */
+
+/** Works that appeared somewhere other than this site, newest first.
+ *
+ *  Membership is `publishedIn` being set, not a separate flag. That field is
+ *  already the single statement of where a work appeared, and the schema
+ *  requires it never be invented, so anything carrying it has a real venue and
+ *  anything without one has nothing to claim. Peer review is a further
+ *  distinction on top, carried by `peerReviewed`, not a separate list. */
+export async function getPublishedWorks(locale: Locale): Promise<Article[]> {
+  const all = await getCollection(
+    'articles',
+    ({ data }) => data.locale === locale && isLive(data.status) && !!data.publishedIn,
+  );
+  /* Refereed work first, then by date: the ordering a reader of a publication
+     list is looking for, rather than strict reverse chronology. */
+  return all.sort((a, b) => {
+    if (a.data.peerReviewed !== b.data.peerReviewed) return a.data.peerReviewed ? -1 : 1;
+    return byDateDesc(a, b);
+  });
+}
+
 /** The SME works published in this language, newest first.
  *
  *  Six of the eighteen exist only in Arabic, so the English hub is genuinely

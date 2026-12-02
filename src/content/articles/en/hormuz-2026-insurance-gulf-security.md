@@ -11,6 +11,7 @@ status: "published"
 peerReviewed: false
 featured: true
 publishedIn: "Arab Center for Research and Policy Studies — Economic Analyses series"
+publisherUrl: "https://www.dohainstitute.org/ar/economic-studies/Pages/gulf-chokehold-insurance-and-security-following-the-strait-of-hormuz-shock.aspx"
 citationPublisher: "Arab Center for Research and Policy Studies"
 publishDate: 2026-08-11
 pdfUrl: "/files/hormuz-2026-insurance-gulf-security.pdf"

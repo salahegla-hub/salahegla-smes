@@ -136,7 +136,12 @@ const alsoPublishedAs = NAME_ALSO_PUBLISHED.map((n) => `${FSI}${n.replace(/ /g, 
   <section class="section">
     <div class="wrap">
       <div class="shead"><h2>{t('about.publications')}</h2></div>
-      <h3 class="ab-sub">{t('about.published')}</h3>
+      <h3 class="ab-sub">
+        {t('about.published')}
+        {/* This list is plain text; the works themselves have pages, and the
+            publication record page links to every one of them. */}
+        <a class="ab-sub__more" href={rel(locale, 'published')}>{t('published.all')}</a>
+      </h3>
       <ul class="pub pub--main">
         {PUBLISHED.map((p) => <li><strong>{L(p.title)}</strong><span>{L(p.where)}</span></li>)}
       </ul>
@@ -178,6 +183,8 @@ const alsoPublishedAs = NAME_ALSO_PUBLISHED.map((n) => `${FSI}${n.replace(/ /g, 
   .ab-bio { max-width: 68ch; color: var(--text) }
   .ab-links { display: flex; flex-wrap: wrap; gap: 11px; margin-block-start: 24px }
   .ab-orcid { color: var(--text-3); font-size: .82rem; margin-block-start: 10px }
+  .ab-sub__more { margin-inline-start: 12px; font-size: .85rem; font-weight: 600; color: var(--teal); text-decoration: none }
+  .ab-sub__more:hover { text-decoration: underline }
   .ab-photo img { width: 220px; border-radius: var(--r); border: 1px solid var(--line) }
   .xcard { flex-direction: row; gap: 16px; align-items: flex-start }
   .xcard__ic { width: 46px; height: 46px; border-radius: 11px; background: var(--gold-tint); display: grid; place-items: center; flex: none }
