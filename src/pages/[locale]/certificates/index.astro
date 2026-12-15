@@ -6,10 +6,14 @@
  * reads; About shows the `featured` subset and links here.
  *
  * Laid out the way credential records usually are: issuer, title, date and a
- * button to the document, rather than a wall of certificate thumbnails. All
- * eight certificate images come from one institute's template and look alike
- * at thumbnail size, so a grid of them would be decoration, not information.
- * The document opens in a viewer on request instead.
+ * button to the document, rather than a wall of certificate thumbnails. Many
+ * of these share an issuer's template and look alike at thumbnail size, so a
+ * grid of them would be decoration, not information. The document opens in a
+ * viewer on request instead; an award with supporting documents (attendance,
+ * completion, CPD hours) offers those beside it, under one entry.
+ *
+ * A "verify" link appears only where the issuer runs a public page that was
+ * opened logged out and found to confirm that exact certificate.
  *
  * The viewer is a <dialog> added by a few lines of script. Without script the
  * same link opens the image itself, so nothing depends on it.
@@ -35,11 +39,17 @@ const groups = CERT_THEMES.map((g) => ({
   items: CERTS.filter((c) => c.theme === g.key).sort(newestFirst),
 })).filter((g) => g.items.length > 0);
 
-const withDoc = CERTS.filter((c) => c.image).length;
-const programmes = CERTS.filter((c) => c.kind === 'programme').length;
+/* Three figures, each a count of entries on this page, so the strip can be
+   checked against the page it sits on. The third is the one that speaks to
+   the subject of the site. */
+const withDoc = CERTS.filter((c) => c.docs?.length).length;
+const smeCount = CERTS.filter((c) => c.theme === 'sme').length;
 
 const img = (base: string, w: 900 | 1600) => `/files/certificates/${base}-${w}.webp`;
-const altFor = (c: Cert) => (locale === 'ar' ? `شهادة: ${L(c.title)}، ${L(c.org)}` : `Certificate: ${L(c.title)}, ${L(c.org)}`);
+const altFor = (c: Cert, doc?: { label?: { ar: string; en: string } }) => {
+  const what = doc?.label ? L(doc.label) : locale === 'ar' ? 'شهادة' : 'Certificate';
+  return locale === 'ar' ? `${what}: ${L(c.title)}، ${L(c.org)}` : `${what}: ${L(c.title)}, ${L(c.org)}`;
+};
 const captionFor = (c: Cert) => [L(c.org), c.mode && L(c.mode), c.period && L(c.period)].filter(Boolean).join(' · ');
 
 const schema = [
@@ -64,7 +74,8 @@ const schema = [
             name: L(c.title),
             ...(c.kind ? { credentialCategory: L(CERT_KINDS[c.kind]) } : {}),
             recognizedBy: { '@type': 'Organization', name: L(c.org) },
-            ...(c.image ? { image: new URL(img(c.image, 1600), SITE.url).href } : {}),
+            ...(c.docs?.length ? { image: new URL(img(c.docs[0].file, 1600), SITE.url).href } : {}),
+            ...(c.verify ? { url: c.verify } : {}),
           },
         })),
     },
@@ -91,12 +102,10 @@ const schema = [
         <p class="ct-intro">{t('certs.intro')}</p>
       </div>
 
-      {/* Three figures, each a count of entries below, so the strip can be
-          checked against the page it sits on. */}
       <dl class="ct-stats">
         <div><dt>{locale === 'ar' ? 'في السجلّ' : 'In the record'}</dt><dd class="ltr">{CERTS.length}</dd></div>
         <div><dt>{locale === 'ar' ? 'بنسخة الشهادة' : 'With the certificate'}</dt><dd class="ltr">{withDoc}</dd></div>
-        <div><dt>{locale === 'ar' ? 'برامج متعددة الأيام' : 'Multi-day programmes'}</dt><dd class="ltr">{programmes}</dd></div>
+        <div><dt>{locale === 'ar' ? 'في تمويل المنشآت' : 'In SME finance'}</dt><dd class="ltr">{smeCount}</dd></div>
       </dl>
 
       {
@@ -108,7 +117,7 @@ const schema = [
             </div>
             <ol class="ct-list">
               {g.items.map((c) => (
-                <li class:list={['cert', { 'cert--doc': c.image }]}>
+                <li class:list={['cert', { 'cert--doc': c.docs?.length }]}>
                   <div class="cert__meta">
                     {c.kind && <span class:list={['cert__kind', `cert__kind--${c.kind}`]}>{L(CERT_KINDS[c.kind])}</span>}
                     {c.duration && <span class="cert__dur">{L(c.duration)}</span>}
@@ -119,19 +128,32 @@ const schema = [
                     {L(c.org)}
                     {c.mode && <span class="cert__mode"> · {L(c.mode)}</span>}
                   </p>
-                  {c.image && (
-                    <a
-                      class="cert__view"
-                      href={img(c.image, 1600)}
-                      data-cert-src={img(c.image, 1600)}
-                      data-cert-srcset={`${img(c.image, 900)} 900w, ${img(c.image, 1600)} 1600w`}
-                      data-cert-alt={altFor(c)}
-                      data-cert-title={L(c.title)}
-                      data-cert-cap={captionFor(c)}
-                    >
-                      <Icon name="research" />
-                      {t('certs.view')}
-                    </a>
+                  {c.note && <p class="cert__note">{L(c.note)}</p>}
+                  {c.withheld && <p class="cert__held">{t('certs.withheld')}</p>}
+
+                  {(c.docs?.length || c.verify) && (
+                    <div class="cert__acts">
+                      {c.docs?.map((d, i) => (
+                        <a
+                          class:list={['cert__view', { 'cert__view--more': i > 0 }]}
+                          href={img(d.file, 1600)}
+                          data-cert-src={img(d.file, 1600)}
+                          data-cert-srcset={`${img(d.file, 900)} 900w, ${img(d.file, 1600)} 1600w`}
+                          data-cert-alt={altFor(c, d)}
+                          data-cert-title={d.label ? `${L(c.title)} · ${L(d.label)}` : L(c.title)}
+                          data-cert-cap={captionFor(c)}
+                        >
+                          {i === 0 && <Icon name="research" />}
+                          {i === 0 ? t('certs.view') : L(d.label!)}
+                        </a>
+                      ))}
+                      {c.verify && (
+                        <a class="cert__verify" href={c.verify} target="_blank" rel="noopener noreferrer">
+                          <Icon name="link" />
+                          {t('certs.verify')}
+                        </a>
+                      )}
+                    </div>
                   )}
                 </li>
               ))}
@@ -267,9 +289,15 @@ const schema = [
     background: var(--gold-tint);
     color: var(--gold-dark);
   }
-  .cert__kind--certification {
+  .cert__kind--certification,
+  .cert__kind--diploma {
     background: var(--navy);
     color: #fff;
+  }
+  .cert__kind--course {
+    background: transparent;
+    color: var(--text-2);
+    border: 1px solid var(--line);
   }
   .cert__dur,
   .cert__date {
@@ -290,10 +318,31 @@ const schema = [
     color: var(--text-3);
     font-size: 0.88rem;
   }
-  .cert__view {
-    align-self: flex-start;
+  .cert__note {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
+    line-height: 1.75;
+    color: var(--text-2);
+  }
+  /* Says why there is no image, so its absence reads as a decision rather
+     than as something missing. */
+  .cert__held {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--text-3);
+    font-style: italic;
+  }
+  .cert__acts {
     margin-block-start: auto;
     padding-block-start: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+  }
+  .cert__view,
+  .cert__verify {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -302,11 +351,24 @@ const schema = [
     font-size: 0.9rem;
     text-decoration: none;
   }
+  /* Supporting documents of the same award: present, but a step down from the
+     certificate itself. */
+  .cert__view--more {
+    font-weight: 500;
+    font-size: 0.82rem;
+    color: var(--text-2);
+  }
+  .cert__verify {
+    color: var(--gold-dark);
+  }
   .cert__view:hover,
-  .cert__view:focus-visible {
+  .cert__view:focus-visible,
+  .cert__verify:hover,
+  .cert__verify:focus-visible {
     text-decoration: underline;
   }
-  .cert__view :global(svg) {
+  .cert__view :global(svg),
+  .cert__verify :global(svg) {
     width: 16px;
     height: 16px;
     stroke: currentColor;

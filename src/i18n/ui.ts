@@ -149,16 +149,18 @@ export const ui = {
     'nav.certs': 'الشهادات والتدريب',
     'certs.title': 'الشهادات والتدريب المهني',
     'certs.desc':
-      'الشهادات المهنية والبرامج والورش التدريبية، ومنها برامج وورش المعهد العربي للتخطيط في تمويل المشروعات الصغيرة والمتوسطة والاقتصاد القياسي، مع نسخ الشهادات.',
+      'الشهادات المهنية والدبلومات والبرامج والدورات التدريبية في تمويل المنشآت الصغيرة والمتوسطة والتمويل الأصغر والائتمان والمصارف والاقتصاد القياسي، مع نسخ الشهادات.',
     'certs.h1': 'الشهادات والتدريب المهني',
     'certs.intro':
-      'سجلّ التدريب المهني مجمّعًا بحسب الموضوع، الأحدث أولًا في كل مجموعة. وحيث تتوفّر نسخة الشهادة يمكن عرضها من بطاقتها.',
+      'سجلّ التدريب المهني مجمّعًا بحسب الموضوع، الأحدث أولًا في كل مجموعة. وحيث تتوفّر نسخة الشهادة يمكن عرضها من بطاقتها، وحيث تتيح الجهة المانحة التحقّق العلني منها فالرابط إليه في البطاقة نفسها.',
     'certs.all': 'سجلّ الشهادات والتدريب كاملًا',
     'certs.view': 'عرض الشهادة',
+    'certs.verify': 'التحقّق من الشهادة',
+    'certs.withheld': 'الشهادة محفوظة، ولم تُنشر صورتها لأنها تحمل رقم الهوية وتاريخ الميلاد.',
     'certs.close': 'إغلاق',
     'certs.period': 'المدّة',
     'certs.note':
-      'برامج المعهد العربي للتخطيط شهاداتها شهادات استيفاء لمتطلبات البرنامج، وشهادات الورش شهادات مشاركة، والتسمية في كل بطاقة تتبع ما تنصّ عليه الشهادة.',
+      'تتبع تسمية كل بطاقة ما تنصّ عليه شهادتها: شهادة مهنية أو دبلوم أو برنامج أو دورة أو ورشة. فالشهادة المهنية تعني اجتياز اختبارها، وشهادة البرنامج تعني استيفاء متطلباته، وشهادة الورشة تعني المشاركة فيها.',
 
     // --- about ---
     'about.title': 'من أنا: السيرة المهنية والخبرات والأبحاث',
@@ -387,16 +389,18 @@ export const ui = {
     'nav.certs': 'Certificates & training',
     'certs.title': 'Certificates and professional training',
     'certs.desc':
-      'Professional certifications, training programmes and workshops, including Arab Planning Institute programmes and workshops on SME finance and econometrics, with copies of the certificates.',
+      'Professional certifications, diplomas, training programmes and courses in SME finance, microfinance, credit, banking and econometrics, with copies of the certificates.',
     'certs.h1': 'Certificates and professional training',
     'certs.intro':
-      'The professional training record, grouped by subject and newest first within each group. Where a copy of the certificate is held, it opens from its card.',
+      'The professional training record, grouped by subject and newest first within each group. Where a copy of the certificate is held, it opens from its card; where the issuer offers public verification, the link is on the card too.',
     'certs.all': 'The full certificates and training record',
     'certs.view': 'View certificate',
+    'certs.verify': 'Verify certificate',
+    'certs.withheld': 'Certificate held; its image is not published because it shows a national ID number and date of birth.',
     'certs.close': 'Close',
     'certs.period': 'Dates',
     'certs.note':
-      'Arab Planning Institute programme certificates attest that the programme requirements were fulfilled; workshop certificates attest participation. Each card is labelled as its certificate states.',
+      'Each card is labelled as its certificate states: professional certification, diploma, programme, course or workshop. A certification means its examination was passed; a programme certificate attests that its requirements were fulfilled; a workshop certificate attests participation.',
 
     'about.title': 'About — Professional background, experience and research',
     'about.desc': 'Professional biography, work experience, academic qualifications, research output and working method.',

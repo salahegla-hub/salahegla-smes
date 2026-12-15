@@ -130,7 +130,9 @@ const alsoPublishedAs = NAME_ALSO_PUBLISHED.map((n) => `${FSI}${unbreakable(n)}$
         {/* Certifications and multi-day programmes only. The one-day workshops
             are in the full record, where each sits beside its certificate. */}
         <ol class="tl">
-          {CERTS.filter((c) => c.featured).map((c) => (
+          {CERTS.filter((c) => c.featured)
+            .sort((a, b) => (a.sort < b.sort ? 1 : a.sort > b.sort ? -1 : 0))
+            .map((c) => (
             <li class="tl__i">
               <span class="tl__p">{L(c.date)}</span>
               <h3>{L(c.title)}</h3>
