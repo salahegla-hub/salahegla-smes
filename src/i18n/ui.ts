@@ -145,6 +145,21 @@ export const ui = {
     'published.note':
       'الأعمال غير المنشورة خارجيًّا، وهي أوراق العمل والتقارير والمقالات، معروضة في أقسامها على الموقع.',
 
+    // --- certificates & training ---
+    'nav.certs': 'الشهادات والتدريب',
+    'certs.title': 'الشهادات والتدريب المهني',
+    'certs.desc':
+      'الشهادات المهنية والبرامج والورش التدريبية، ومنها برامج وورش المعهد العربي للتخطيط في تمويل المشروعات الصغيرة والمتوسطة والاقتصاد القياسي، مع نسخ الشهادات.',
+    'certs.h1': 'الشهادات والتدريب المهني',
+    'certs.intro':
+      'سجلّ التدريب المهني مجمّعًا بحسب الموضوع، الأحدث أولًا في كل مجموعة. وحيث تتوفّر نسخة الشهادة يمكن عرضها من بطاقتها.',
+    'certs.all': 'سجلّ الشهادات والتدريب كاملًا',
+    'certs.view': 'عرض الشهادة',
+    'certs.close': 'إغلاق',
+    'certs.period': 'المدّة',
+    'certs.note':
+      'برامج المعهد العربي للتخطيط شهاداتها شهادات استيفاء لمتطلبات البرنامج، وشهادات الورش شهادات مشاركة، والتسمية في كل بطاقة تتبع ما تنصّ عليه الشهادة.',
+
     // --- about ---
     'about.title': 'من أنا: السيرة المهنية والخبرات والأبحاث',
     'about.desc': 'السيرة المهنية والخبرات العملية والمؤهّلات الأكاديمية والأوراق البحثية ومنهجية العمل.',
@@ -367,6 +382,21 @@ export const ui = {
     'published.empty': 'Nothing published in this language yet.',
     'published.note':
       'Work not published elsewhere, meaning the working papers, reports and articles, is listed in its own sections on this site.',
+
+    // --- certificates & training ---
+    'nav.certs': 'Certificates & training',
+    'certs.title': 'Certificates and professional training',
+    'certs.desc':
+      'Professional certifications, training programmes and workshops, including Arab Planning Institute programmes and workshops on SME finance and econometrics, with copies of the certificates.',
+    'certs.h1': 'Certificates and professional training',
+    'certs.intro':
+      'The professional training record, grouped by subject and newest first within each group. Where a copy of the certificate is held, it opens from its card.',
+    'certs.all': 'The full certificates and training record',
+    'certs.view': 'View certificate',
+    'certs.close': 'Close',
+    'certs.period': 'Dates',
+    'certs.note':
+      'Arab Planning Institute programme certificates attest that the programme requirements were fulfilled; workshop certificates attest participation. Each card is labelled as its certificate states.',
 
     'about.title': 'About — Professional background, experience and research',
     'about.desc': 'Professional biography, work experience, academic qualifications, research output and working method.',

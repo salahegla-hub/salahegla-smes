@@ -27,11 +27,18 @@ const name = locale === 'ar' ? SITE.nameAr : SITE.nameEn;
    The spaces inside a name become non-breaking, so a narrow column breaks the
    line at a separator and never inside a name. On a phone the list otherwise
    put "Salah Eldin" on one line and "Mazen Al-Ajla" on the next, which reads
-   as two entries rather than one name. */
-const FSI = '⁨';
-const PDI = '⁩';
-const NBSP = ' ';
-const alsoPublishedAs = NAME_ALSO_PUBLISHED.map((n) => `${FSI}${n.replace(/ /g, NBSP)}${PDI}`).join(
+   as two entries rather than one name.
+   A hyphen is a break point too, so non-breaking spaces alone still let the
+   line end on "Al-" and start the next with "Ajla". Each hyphen is fenced
+   with U+2060 WORD JOINER on both sides: the font's own hyphen glyph stays
+   and the break opportunity goes. (U+2011, the non-breaking hyphen, would do
+   the same but is missing from some of these fonts and falls back visibly.) */
+const FSI = '\u2068';
+const PDI = '\u2069';
+const NBSP = '\u00A0';
+const WJ = '\u2060';
+const unbreakable = (n: string) => n.replace(/ /g, NBSP).replace(/-/g, `${WJ}-${WJ}`);
+const alsoPublishedAs = NAME_ALSO_PUBLISHED.map((n) => `${FSI}${unbreakable(n)}${PDI}`).join(
   locale === 'ar' ? '، ' : ', ',
 );
 ---
@@ -120,8 +127,10 @@ const alsoPublishedAs = NAME_ALSO_PUBLISHED.map((n) => `${FSI}${n.replace(/ /g, 
       </div>
       <div>
         <div class="shead"><h2>{t('about.certs')}</h2></div>
+        {/* Certifications and multi-day programmes only. The one-day workshops
+            are in the full record, where each sits beside its certificate. */}
         <ol class="tl">
-          {CERTS.map((c) => (
+          {CERTS.filter((c) => c.featured).map((c) => (
             <li class="tl__i">
               <span class="tl__p">{L(c.date)}</span>
               <h3>{L(c.title)}</h3>
@@ -129,6 +138,12 @@ const alsoPublishedAs = NAME_ALSO_PUBLISHED.map((n) => `${FSI}${n.replace(/ /g, 
             </li>
           ))}
         </ol>
+        <p class="ab-certs-all">
+          <a href={rel(locale, 'certificates')}>
+            {t('certs.all')} ({CERTS.length})
+            <Icon name="arrow-right" />
+          </a>
+        </p>
       </div>
     </div>
   </section>
@@ -185,6 +200,11 @@ const alsoPublishedAs = NAME_ALSO_PUBLISHED.map((n) => `${FSI}${n.replace(/ /g, 
   .ab-orcid { color: var(--text-3); font-size: .82rem; margin-block-start: 10px }
   .ab-sub__more { margin-inline-start: 12px; font-size: .85rem; font-weight: 600; color: var(--teal); text-decoration: none }
   .ab-sub__more:hover { text-decoration: underline }
+  .ab-certs-all { margin-block-start: 18px }
+  .ab-certs-all a { display: inline-flex; align-items: center; gap: 7px; color: var(--teal); font-weight: 600; font-size: .93rem; text-decoration: none }
+  .ab-certs-all a:hover { text-decoration: underline }
+  .ab-certs-all :global(svg) { width: 15px; height: 15px; stroke: currentColor }
+  [dir='rtl'] .ab-certs-all :global(svg) { transform: scaleX(-1) }
   .ab-photo img { width: 220px; border-radius: var(--r); border: 1px solid var(--line) }
   .xcard { flex-direction: row; gap: 16px; align-items: flex-start }
   .xcard__ic { width: 46px; height: 46px; border-radius: 11px; background: var(--gold-tint); display: grid; place-items: center; flex: none }

@@ -149,6 +149,15 @@ export function buildLastmod() {
       if (when) note(`/${locale}/${page}`, when);
     }
 
+    /* The certificates page is written by hand but its content is the CERTS
+       list in profile.ts, so a new certificate changes the page without
+       touching the template. Take whichever changed last. */
+    const certs = newer(
+      lastCommit('src/pages/[locale]/certificates/index.astro'),
+      lastCommit('src/data/profile.ts'),
+    );
+    if (certs) note(`/${locale}/certificates`, certs);
+
     /* A section index with nothing in it yet — /en/reports, say, while the
        reports are Arabic only — has no newest entry to take a date from.
        Fall back to its template's last commit rather than the build clock,

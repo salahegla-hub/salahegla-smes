@@ -134,16 +134,158 @@ export const WORKING_PAPERS: { title: Bi; date: Bi }[] = [
   { title: { ar: 'آثار النفط على تطوّر وصعود دول مجلس التعاون الخليجي', en: 'The effects of oil on the development and rise of the GCC states' }, date: { ar: 'مارس 2021', en: 'March 2021' } },
 ];
 
-export const CERTS: { title: Bi; org: Bi; date: Bi }[] = [
-  { title: { ar: 'محترف إدارة المشاريع (PMP)', en: 'Project Management Professional (PMP)' }, org: { ar: 'معهد إدارة المشاريع (PMI) · أكاديمية قطر للمال والأعمال، 35 ساعة', en: 'Project Management Institute (PMI) · Qatar Finance & Business Academy — 35 hours' }, date: { ar: '2026', en: '2026' } },
-  { title: { ar: 'دراسات الجدوى الاقتصادية وتقييم المشروعات', en: 'Economic Feasibility Study & Project Evaluation' }, org: { ar: 'IBS Training Academy، 12 ساعة', en: 'IBS Training Academy — 12 hours' }, date: { ar: 'أغسطس 2026', en: 'August 2026' } },
-  { title: { ar: 'المحترف المعتمد في مؤشرات الأداء الرئيسية (Certified KPI Professional)', en: 'Certified KPI Professional' }, org: { ar: 'The KPI Institute، 40 ساعة', en: 'The KPI Institute — 40 hours' }, date: { ar: 'نوفمبر 2025', en: 'November 2025' } },
-  { title: { ar: 'محلل النمذجة المالية والتقييم (FMVA)، قيد الاستكمال', en: 'Financial Modeling & Valuation Analyst (FMVA) — in progress' }, org: { ar: 'CFI Education Inc.', en: 'CFI Education Inc.' }, date: { ar: 'من مايو 2024', en: 'from May 2024' } },
-  { title: { ar: 'معسكر تدريبي في تحليل البيانات: Python وExcel وPower BI', en: 'Data analysis bootcamp: Python, Excel and Power BI' }, org: { ar: 'Assal Education', en: 'Assal Education' }, date: { ar: 'مايو إلى سبتمبر 2024', en: 'May — September 2024' } },
-  { title: { ar: 'تمويل الشركات', en: 'Corporate finance' }, org: { ar: 'معهد الدراسات المصرفية، الأردن', en: 'Institute of Banking Studies — Jordan' }, date: { ar: 'يوليو 2022', en: 'July 2022' } },
-  { title: { ar: 'إعداد وتقييم دراسات الجدوى للمشروعات الصغيرة والمتوسطة', en: 'Preparing and appraising feasibility studies for SMEs' }, org: { ar: 'المعهد العربي للتخطيط', en: 'Arab Planning Institute' }, date: { ar: 'يناير 2021', en: 'January 2021' } },
-  { title: { ar: 'مهارات تحليل التقارير الاقتصادية المحلية والإقليمية والدولية', en: 'Analysing local, regional and international economic reports' }, org: { ar: 'المعهد العربي للتخطيط', en: 'Arab Planning Institute' }, date: { ar: 'ديسمبر 2021', en: 'December 2021' } },
+/* ============================================================
+   CERTIFICATIONS AND TRAINING
+   One list drives two views. The About page shows the entries
+   marked `featured` (professional certifications and multi-day
+   programmes); /certificates/ shows all of them, grouped by
+   theme, with the certificate itself where there is one.
+
+   The eight Arab Planning Institute entries from 2024 to 2026
+   are transcribed from the certificates, not from the CV: title
+   in both languages exactly as printed, the period as printed,
+   and what the certificate says the holder did. That last point
+   is kept honest on purpose. A programme certificate reads
+   "has fulfilled the requirements" («استوفى متطلبات البرنامج»);
+   a workshop certificate reads "participated in" («شارك في
+   الورشة»). They are labelled accordingly and never merged.
+   ============================================================ */
+
+/** What the certificate says it is. Left unset where no certificate is held
+ *  here to say, rather than guessed from the title. */
+export type CertKind = 'certification' | 'programme' | 'workshop';
+
+/** The grouping on /certificates/. Editorial, and chosen so a reader can see
+ *  at once how much of the training bears on the subject of the site. */
+export type CertTheme = 'sme' | 'finance' | 'quant' | 'management';
+
+export interface Cert {
+  title: Bi;
+  org: Bi;
+  /** As displayed in lists: month and year, or a range. */
+  date: Bi;
+  /** For ordering only, never displayed: YYYY, YYYY-MM or YYYY-MM-DD, no
+   *  more precise than the source. */
+  sort: string;
+  theme: CertTheme;
+  kind?: CertKind;
+  duration?: Bi;
+  /** How it was delivered, where the certificate states it. */
+  mode?: Bi;
+  /** The exact period as printed on the certificate. */
+  period?: Bi;
+  /** Base name under /files/certificates/, without the size suffix. */
+  image?: string;
+  /** Where the certificate's QR code points. Kept and NOT rendered: checked
+   *  2026-12-15, an anonymous visitor following it lands on the institute's
+   *  LMS catalogue and app-download page, not on the certificate. A "verify"
+   *  link that verifies nothing would cost credibility rather than add it.
+   *  Render it if the institute opens these pages to the public. */
+  qr?: string;
+  /** Also shown on the About page, not only in the full record. */
+  featured?: boolean;
+}
+
+const API: Bi = { ar: 'المعهد العربي للتخطيط', en: 'Arab Planning Institute' };
+const VIRTUAL: Bi = { ar: 'افتراضي', en: 'Virtual' };
+const ONE_DAY: Bi = { ar: 'يوم واحد', en: '1 day' };
+const THREE_DAYS: Bi = { ar: '3 أيام', en: '3 days' };
+
+/* Order matters only on the About page, which lists `featured` entries in the
+   order written here. /certificates/ sorts by theme and then by `sort`. */
+export const CERTS: Cert[] = [
+  // ---- Arab Planning Institute programmes, 2026 (featured) ----
+  {
+    title: { ar: 'التنبؤ الاقتصادي الآني (Economic Nowcasting)', en: 'Economic Nowcasting' },
+    org: API, mode: VIRTUAL, kind: 'programme', duration: THREE_DAYS, theme: 'quant',
+    date: { ar: 'نوفمبر إلى ديسمبر 2026', en: 'November to December 2026' },
+    period: { ar: 'من 30 نوفمبر إلى 2 ديسمبر 2026', en: '30 November to 2 December 2026' },
+    sort: '2026-12-02', image: 'api-2026-12-economic-nowcasting', featured: true,
+    qr: 'https://lms.arab-api.org/certificate/6b1113729155ff35e9a55665',
+  },
+  {
+    title: { ar: 'قياس الأثر التنموي لمؤسسات تمويل المشروعات الصغيرة والمتوسطة', en: 'Measuring the development impact of SME Financing Institutions' },
+    org: API, mode: VIRTUAL, kind: 'programme', duration: THREE_DAYS, theme: 'sme',
+    date: { ar: 'نوفمبر 2026', en: 'November 2026' },
+    period: { ar: 'من 23 إلى 25 نوفمبر 2026', en: '23 to 25 November 2026' },
+    sort: '2026-11-25', image: 'api-2026-11-sme-financing-impact', featured: true,
+    qr: 'https://lms.arab-api.org/certificate/6b07deb7ee6a7c5793fa9e56',
+  },
+  {
+    title: { ar: 'إدارة وتنفيذ الاستراتيجيات الحكومية', en: 'Management and Implementation of Government Strategies' },
+    org: API, mode: VIRTUAL, kind: 'programme', duration: THREE_DAYS, theme: 'management',
+    date: { ar: 'نوفمبر 2026', en: 'November 2026' },
+    period: { ar: 'من 2 إلى 4 نوفمبر 2026', en: '2 to 4 November 2026' },
+    sort: '2026-11-04', image: 'api-2026-11-government-strategies', featured: true,
+    qr: 'https://lms.arab-api.org/certificate/6aec4435cb5189bbff8ab37c',
+  },
+
+  // ---- previously listed (text unchanged) ----
+  { title: { ar: 'محترف إدارة المشاريع (PMP)', en: 'Project Management Professional (PMP)' }, org: { ar: 'معهد إدارة المشاريع (PMI) · أكاديمية قطر للمال والأعمال، 35 ساعة', en: 'Project Management Institute (PMI) · Qatar Finance & Business Academy — 35 hours' }, date: { ar: '2026', en: '2026' }, sort: '2026', theme: 'management', kind: 'certification', featured: true },
+  { title: { ar: 'دراسات الجدوى الاقتصادية وتقييم المشروعات', en: 'Economic Feasibility Study & Project Evaluation' }, org: { ar: 'IBS Training Academy، 12 ساعة', en: 'IBS Training Academy — 12 hours' }, date: { ar: 'أغسطس 2026', en: 'August 2026' }, sort: '2026-08', theme: 'finance', featured: true },
+  { title: { ar: 'المحترف المعتمد في مؤشرات الأداء الرئيسية (Certified KPI Professional)', en: 'Certified KPI Professional' }, org: { ar: 'The KPI Institute، 40 ساعة', en: 'The KPI Institute — 40 hours' }, date: { ar: 'نوفمبر 2025', en: 'November 2025' }, sort: '2025-11', theme: 'management', kind: 'certification', featured: true },
+  { title: { ar: 'محلل النمذجة المالية والتقييم (FMVA)، قيد الاستكمال', en: 'Financial Modeling & Valuation Analyst (FMVA) — in progress' }, org: { ar: 'CFI Education Inc.', en: 'CFI Education Inc.' }, date: { ar: 'من مايو 2024', en: 'from May 2024' }, sort: '2024-05', theme: 'finance', kind: 'certification', featured: true },
+  { title: { ar: 'معسكر تدريبي في تحليل البيانات: Python وExcel وPower BI', en: 'Data analysis bootcamp: Python, Excel and Power BI' }, org: { ar: 'Assal Education', en: 'Assal Education' }, date: { ar: 'مايو إلى سبتمبر 2024', en: 'May — September 2024' }, sort: '2024-09', theme: 'quant', featured: true },
+  { title: { ar: 'تمويل الشركات', en: 'Corporate finance' }, org: { ar: 'معهد الدراسات المصرفية، الأردن', en: 'Institute of Banking Studies — Jordan' }, date: { ar: 'يوليو 2022', en: 'July 2022' }, sort: '2022-07', theme: 'finance', featured: true },
+  { title: { ar: 'إعداد وتقييم دراسات الجدوى للمشروعات الصغيرة والمتوسطة', en: 'Preparing and appraising feasibility studies for SMEs' }, org: { ar: 'المعهد العربي للتخطيط', en: 'Arab Planning Institute' }, date: { ar: 'يناير 2021', en: 'January 2021' }, sort: '2021-01', theme: 'sme', featured: true },
+  { title: { ar: 'مهارات تحليل التقارير الاقتصادية المحلية والإقليمية والدولية', en: 'Analysing local, regional and international economic reports' }, org: { ar: 'المعهد العربي للتخطيط', en: 'Arab Planning Institute' }, date: { ar: 'ديسمبر 2021', en: 'December 2021' }, sort: '2021-12', theme: 'quant', featured: true },
+
+  // ---- Arab Planning Institute workshops, 2024 to 2026 (full record only) ----
+  {
+    title: { ar: 'تطبيقات الاقتصاد القياسي: نماذج الانحدار الذاتي لفترات الإبطاء الموزعة ARDL', en: 'Econometric Applications: Autoregressive Distributed Lag Models (ARDL)' },
+    org: API, mode: VIRTUAL, kind: 'workshop', duration: ONE_DAY, theme: 'quant',
+    date: { ar: 'نوفمبر 2026', en: 'November 2026' },
+    period: { ar: '16 نوفمبر 2026', en: '16 November 2026' },
+    sort: '2026-11-16', image: 'api-2026-11-ardl',
+    qr: 'https://lms.arab-api.org/certificate/6afc8731b0b3d644f19f3737',
+  },
+  {
+    title: { ar: 'فجوة التمويل ودور الاستثمار الملائكي في تمويل المشروعات الناشئة', en: 'The Financing Gap and the Role of Angel Investment in Financing Startups' },
+    org: API, mode: VIRTUAL, kind: 'workshop', duration: ONE_DAY, theme: 'sme',
+    date: { ar: 'نوفمبر 2026', en: 'November 2026' },
+    period: { ar: '9 نوفمبر 2026', en: '9 November 2026' },
+    sort: '2026-11-09', image: 'api-2026-11-angel-investment',
+    qr: 'https://lms.arab-api.org/certificate/6af72addb0b3d644f1878bfc',
+  },
+  {
+    title: { ar: 'الذكاء الاصطناعي وتسويق المشروعات الصغيرة والمتوسطة', en: 'Artificial Intelligence and SMEs Marketing' },
+    org: API, mode: VIRTUAL, kind: 'workshop', duration: ONE_DAY, theme: 'sme',
+    date: { ar: 'أكتوبر 2025', en: 'October 2025' },
+    period: { ar: '14 أكتوبر 2025', en: '14 October 2025' },
+    sort: '2025-10-14', image: 'api-2025-10-ai-sme-marketing',
+    qr: 'https://lms.arab-api.org/certificate/69711b0fa1dd4fa9eca4b0d8',
+  },
+  {
+    title: { ar: 'الأخطاء الشائعة في دراسات الجدوى للمشروعات الصغيرة والمتوسطة', en: 'SMEs Feasibility Studies Common Mistakes' },
+    org: API, mode: VIRTUAL, kind: 'workshop', duration: ONE_DAY, theme: 'sme',
+    date: { ar: 'ديسمبر 2024', en: 'December 2024' },
+    period: { ar: '9 ديسمبر 2024', en: '9 December 2024' },
+    sort: '2024-12-09', image: 'api-2024-12-sme-feasibility-mistakes',
+    qr: 'https://lms.arab-api.org/certificate/6881f891c03611badb3e5e21',
+  },
+  {
+    title: { ar: 'إدارة المشروعات الصغيرة والمتوسطة', en: 'SMEs Management' },
+    org: API, mode: VIRTUAL, kind: 'workshop', duration: ONE_DAY, theme: 'sme',
+    date: { ar: 'نوفمبر 2024', en: 'November 2024' },
+    period: { ar: '25 نوفمبر 2024', en: '25 November 2024' },
+    sort: '2024-11-25', image: 'api-2024-11-sme-management',
+    qr: 'https://lms.arab-api.org/certificate/68873a67c03611badb3f7cb0',
+  },
 ];
+
+/** Labels for the /certificates/ grouping and the kind badges. */
+export const CERT_THEMES: { key: CertTheme; label: Bi }[] = [
+  { key: 'sme', label: { ar: 'تمويل المنشآت الصغيرة والمتوسطة وإدارتها', en: 'SME finance and management' } },
+  { key: 'quant', label: { ar: 'التحليل الكمّي والاقتصادي', en: 'Quantitative and economic analysis' } },
+  { key: 'finance', label: { ar: 'التمويل ودراسات الجدوى', en: 'Finance and feasibility' } },
+  { key: 'management', label: { ar: 'الإدارة والاستراتيجية وقياس الأداء', en: 'Management, strategy and performance' } },
+];
+
+export const CERT_KINDS: Record<CertKind, Bi> = {
+  certification: { ar: 'شهادة مهنية', en: 'Professional certification' },
+  programme: { ar: 'برنامج تدريبي', en: 'Training programme' },
+  workshop: { ar: 'ورشة تدريبية', en: 'Training workshop' },
+};
 
 export const TOOLS = ['STATA', 'SPSS', 'Python', 'Power BI', 'Excel', 'GIS'];
 
